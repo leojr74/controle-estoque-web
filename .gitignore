@@ -1,0 +1,4 @@
+fotos/
+.vscode/
+node_modules/
+.env
