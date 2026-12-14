@@ -37,22 +37,29 @@
 
                 <div class="movimentacao-estoque">
 
-                    <label for="tipo-movimentacao">Tipo de movimentação</label>
+                    <div class="campos-principais">
+                        <div class="campo-movimentacao">
+                            <label for="tipo-movimentacao">Tipo de movimentação</label>
 
-                    <select id="tipo-movimentacao">
-                        <option value="entrada">Entrada</option>
-                        <option value="saida">Saída</option>
-                    </select>
+                            <select id="tipo-movimentacao">
+                                <option value="entrada">Entrada</option>
+                                <option value="saida">Saída</option>
+                            </select>
+                        </div>
 
-                    <label for="quantidade-movimentacao">Quantidade</label>
+                        <div class="campo-movimentacao">
+                            <label for="quantidade-movimentacao">Quantidade</label>
 
-                    <input
-                        type="number"
-                        id="quantidade-movimentacao"
-                        min="1"
-                        step="1"
-                        placeholder="Informe a quantidade"
-                    >
+                            <input
+                                type="number"
+                                id="quantidade-movimentacao"
+                                min="1"
+                                step="1"
+                                placeholder="Informe a quantidade"
+                            >
+                        </div>
+                        
+                    </div>
 
                     <label for="observacao-movimentacao">Observação (opcional)</label>
 

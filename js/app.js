@@ -39,6 +39,10 @@ function abrirModal(produto) {
         `Preço de venda: R$ ${produto.precoVenda.toFixed(2).replace(".", ",")}`
     ].join("\n");
 
+    // Atualizar o histórico do produto
+    exibirHistorico(produto);
+
+    // Abrir a janela modal
     modalProduto.showModal();
 }
 
@@ -126,24 +130,57 @@ function exibirHistorico(produto) {
 
     // Verificar se existem movimentações
     if (ultimasMovimentacoes.length === 0) {
-        historicoMovimentacoes.textContent = "Nenhuma movimentação registrada.";
+        historicoMovimentacoes.textContent =
+            "Nenhuma movimentação registrada.";
         return;
     }
 
-    // Exibir cada movimentação
+    // Criar um cartão para cada movimentação
     ultimasMovimentacoes.forEach(movimentacao => {
 
         const item = document.createElement("div");
+        item.classList.add("item-historico");
+        item.classList.add(movimentacao.tipo);
 
-        const dataFormatada = new Date(movimentacao.data).toLocaleString("pt-BR");
+        // Data e hora
+        const data = document.createElement("div");
+        data.classList.add("data-historico");
+
+        data.textContent = new Date(movimentacao.data)
+            .toLocaleString("pt-BR");
+
+        // Tipo de movimentação
+        const tipo = document.createElement("div");
+        tipo.classList.add("tipo-historico");
 
         const sinal = movimentacao.tipo === "entrada" ? "+" : "-";
 
-        item.textContent =
-            `${dataFormatada} | ${movimentacao.tipo.toUpperCase()} | ` +
-            `${sinal}${movimentacao.quantidade} unidades | ` +
-            `Saldo: ${movimentacao.saldoPosterior} | ` +
-            `${movimentacao.observacao}`;
+        tipo.textContent =
+            `${movimentacao.tipo.toUpperCase()} ${sinal}${movimentacao.quantidade}`;
+
+        // Detalhes do saldo
+        const detalhes = document.createElement("div");
+        detalhes.classList.add("detalhes-historico");
+
+        detalhes.textContent =
+            `Saldo anterior: ${movimentacao.saldoAnterior} | ` +
+            `Saldo atual: ${movimentacao.saldoPosterior}`;
+
+        // Observação
+        item.appendChild(data);
+        item.appendChild(tipo);
+        item.appendChild(detalhes);
+
+        if (movimentacao.observacao) {
+
+            const observacao = document.createElement("div");
+            observacao.classList.add("observacao-historico");
+
+            observacao.textContent =
+                `Observação: ${movimentacao.observacao}`;
+
+            item.appendChild(observacao);
+        }
 
         historicoMovimentacoes.appendChild(item);
     });

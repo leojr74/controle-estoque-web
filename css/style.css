@@ -103,3 +103,137 @@ main {
     line-height: 1.8;
     margin: 20px 0;
 }
+
+/* Histórico de movimentações */
+.historico-container {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #ddd;
+}
+
+.historico-container h3 {
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+#historico-movimentacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Cada registro do histórico */
+.item-historico {
+    padding: 12px;
+    border-radius: 8px;
+    background-color: #f4f6f8;
+    border-left: 4px solid #94a3b8;
+}
+
+.item-historico .data-historico {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.item-historico .tipo-historico {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.item-historico .detalhes-historico {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.item-historico .observacao-historico {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+/* Cores das movimentações */
+.item-historico.entrada {
+    border-left-color: #16a34a;
+    background-color: #f0fdf4;
+}
+
+.item-historico.saida {
+    border-left-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+/* Destaque da quantidade movimentada */
+.item-historico.entrada .tipo-historico {
+    color: #15803d;
+}
+
+.item-historico.saida .tipo-historico {
+    color: #b91c1c;
+}
+
+/* Área de movimentação de estoque */
+.movimentacao-estoque {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+/* Rótulos dos campos */
+.movimentacao-estoque label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+/* Campos de seleção e preenchimento */
+.movimentacao-estoque select,
+.movimentacao-estoque input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: white;
+}
+
+/* Botão de registrar */
+#registrar-movimentacao {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: #1e293b;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#registrar-movimentacao:hover {
+    background-color: #334155;
+}
+
+/* Tipo e quantidade lado a lado */
+.campos-principais {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.campo-movimentacao {
+    min-width: 0;
+}
+
+.campo-movimentacao label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.campo-movimentacao select,
+.campo-movimentacao input {
+    width: 100%;
+}
