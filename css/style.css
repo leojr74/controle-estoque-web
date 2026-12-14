@@ -1,0 +1,105 @@
+
+/* Configurações gerais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+}
+
+/* Cabeçalho */
+header {
+    background-color: #1e293b;
+    color: white;
+    padding: 24px 32px;
+}
+
+header h1 {
+    font-size: 24px;
+}
+
+/* Conteúdo principal */
+main {
+    padding: 32px;
+}
+
+#produtos h2 {
+    font-size: 22px;
+    margin-bottom: 24px;
+}
+
+.card-produto {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card-produto img {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background-color: #f8f8f8;
+}
+
+#lista-produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+#modal-detalhes {
+    white-space: pre-line;
+    line-height: 1.8;
+    margin: 20px 0;
+}
+
+/* Janela de detalhes do produto */
+#modal-produto {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+
+    margin: 0;
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+
+    background-color: white;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+/* Fundo escurecido atrás do modal */
+#modal-produto::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Foto ampliada */
+#modal-foto {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+    background-color: #f8f8f8;
+    border-radius: 8px;
+    margin-top: 16px;
+}
+
+/* Informações do produto */
+#modal-detalhes {
+    white-space: pre-line;
+    line-height: 1.8;
+    margin: 20px 0;
+}
