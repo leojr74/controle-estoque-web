@@ -9,6 +9,7 @@ let produtoSelecionado = null;
 const filtroProduto = document.getElementById("filtro-produto");
 const filtroMarca = document.getElementById("filtro-marca");
 const filtroTamanho = document.getElementById("filtro-tamanho");
+const filtroCor = document.getElementById("filtro-cor");
 
 // Elemento onde os produtos serão exibidos
 const listaProdutos = document.getElementById("lista-produtos");
@@ -92,6 +93,9 @@ function filtrarProdutosPorCriterios(ignorarFiltro = "") {
     const tamanhoSelecionado =
         ignorarFiltro === "tamanho" ? "" : filtroTamanho.value;
 
+    const corSelecionada =
+        ignorarFiltro === "cor" ? "" : filtroCor.value;
+
     return produtos.filter(produto => {
         const correspondeTipo =
             tipoSelecionado === "" || produto.produto === tipoSelecionado;
@@ -102,7 +106,10 @@ function filtrarProdutosPorCriterios(ignorarFiltro = "") {
         const correspondeTamanho =
             tamanhoSelecionado === "" || produto.tamanho === tamanhoSelecionado;
 
-        return correspondeTipo && correspondeMarca && correspondeTamanho;
+        const correspondeCor =
+            corSelecionada === "" || produto.cor === corSelecionada;
+
+        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor;
     });
 }
 
@@ -123,6 +130,11 @@ function atualizarFiltros() {
         "tamanho"
     );
 
+    const coresDisponiveis = obterValoresUnicos(
+        filtrarProdutosPorCriterios("cor"),
+        "cor"
+    );
+
     atualizarOpcoesFiltro(
         filtroProduto,
         tiposDisponiveis,
@@ -139,6 +151,12 @@ function atualizarFiltros() {
         filtroTamanho,
         tamanhosDisponiveis,
         "Todos os tamanhos"
+    );
+
+    atualizarOpcoesFiltro(
+        filtroCor,
+        coresDisponiveis,
+        "Todas as cores"
     );
 }
 
@@ -406,6 +424,12 @@ filtroTamanho.addEventListener("change", () => {
     exibirProdutos();
 });
 
+// Filtrar produtos ao alterar a cor selecionada
+filtroCor.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
 // Criar os cards
 function exibirProdutos() {
     listaProdutos.innerHTML = "";
@@ -413,6 +437,7 @@ function exibirProdutos() {
     const tipoSelecionado = filtroProduto.value;
     const marcaSelecionada = filtroMarca.value;
     const tamanhoSelecionado = filtroTamanho.value;
+    const corSelecionada = filtroCor.value;
 
     const produtosFiltrados = produtos.filter(produto => {
         const correspondeTipo =
@@ -424,7 +449,10 @@ function exibirProdutos() {
         const correspondeTamanho =
         tamanhoSelecionado === "" || produto.tamanho === tamanhoSelecionado;
 
-        return correspondeTipo && correspondeMarca && correspondeTamanho;
+        const correspondeCor =
+        corSelecionada === "" || produto.cor === corSelecionada;
+
+        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor;
     });
 
     produtosFiltrados.forEach(produto => {
