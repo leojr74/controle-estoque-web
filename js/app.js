@@ -11,6 +11,9 @@ const filtroMarca = document.getElementById("filtro-marca");
 const filtroTamanho = document.getElementById("filtro-tamanho");
 const filtroCor = document.getElementById("filtro-cor");
 
+// Elemento de ordenação
+const ordenacaoPreco = document.getElementById("ordenacao-preco");
+
 // Elemento onde os produtos serão exibidos
 const listaProdutos = document.getElementById("lista-produtos");
 
@@ -430,6 +433,11 @@ filtroCor.addEventListener("change", () => {
     exibirProdutos();
 });
 
+// Filtrar produtos ao alterar a ordenação selecionada
+ordenacaoPreco.addEventListener("change", () => {
+    exibirProdutos();
+});
+
 // Criar os cards
 function exibirProdutos() {
     listaProdutos.innerHTML = "";
@@ -455,7 +463,15 @@ function exibirProdutos() {
         return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor;
     });
 
-    produtosFiltrados.forEach(produto => {
+    const produtosOrdenados = [...produtosFiltrados];
+
+    if (ordenacaoPreco.value === "menor") {
+        produtosOrdenados.sort((a, b) => a.precoVenda - b.precoVenda);
+    } else if (ordenacaoPreco.value === "maior") {
+        produtosOrdenados.sort((a, b) => b.precoVenda - a.precoVenda);
+    }
+
+    produtosOrdenados.forEach(produto => {
         const card = document.createElement("div");
 
         card.classList.add("card-produto");
