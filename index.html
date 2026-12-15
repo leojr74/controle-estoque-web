@@ -25,11 +25,35 @@
         </section>
         <dialog id="modal-produto">
             <div class="modal-conteudo">
-                <h2 id="modal-nome"></h2>
+                <div class="modal-cabecalho">
+                    <div>
+                        <span class="modal-subtitulo">DETALHES DO PRODUTO</span>
+                        <h2 id="modal-nome"></h2>
+                    </div>
 
-                <img id="modal-foto" src="" alt="Foto do produto">
+                    <div class="modal-acoes">
+                        <span id="status-estoque" class="status-estoque"></span>
 
-                <div id="modal-detalhes"></div>
+                        <button
+                            id="fechar-modal"
+                            class="modal-fechar"
+                            type="button"
+                            aria-label="Fechar janela"
+                        >
+                            &times;
+                        </button>
+                    </div>
+                </div>
+
+                <div class="produto-resumo">
+
+                    <div class="foto-container">
+                        <img id="modal-foto" src="" alt="Foto do produto">
+                    </div>
+
+                    <div id="modal-detalhes"></div>
+
+                </div>
 
                 <hr>
 
@@ -58,7 +82,7 @@
                                 placeholder="Informe a quantidade"
                             >
                         </div>
-                        
+
                     </div>
 
                     <label for="observacao-movimentacao">Observação (opcional)</label>
@@ -80,10 +104,7 @@
                         </div>
                     </div>
                 </div>
-
-                <button id="fechar-modal" type="button">
-                    Fechar
-                </button>
+                
             </div>
         </dialog>
     </main>

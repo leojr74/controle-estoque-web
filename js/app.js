@@ -15,6 +15,7 @@ const modalDetalhes = document.getElementById("modal-detalhes");
 const botaoFecharModal = document.getElementById("fechar-modal");
 const modalFoto = document.getElementById("modal-foto");
 const historicoMovimentacoes = document.getElementById("historico-movimentacoes");
+const statusEstoque = document.getElementById("status-estoque");
 
 // Elementos da movimentação de estoque
 const tipoMovimentacao = document.getElementById("tipo-movimentacao");
@@ -26,18 +27,46 @@ const botaoRegistrarMovimentacao = document.getElementById("registrar-movimentac
 function abrirModal(produto) {
     produtoSelecionado = produto;
     modalNome.textContent = produto.produto;
+    // Atualizar situação do estoque
+    if (produto.quantidade > 0) {
+        statusEstoque.textContent = "Em estoque";
+        statusEstoque.className = "status-estoque disponivel";
+    } else {
+        statusEstoque.textContent = "Sem estoque";
+        statusEstoque.className = "status-estoque esgotado";
+    }
     modalFoto.src = produto.foto;
     modalFoto.alt = produto.produto;
 
-    modalDetalhes.textContent = [
-        `Código: ${produto.codigo}`,
-        `Marca: ${produto.marca}`,
-        `Tamanho: ${produto.tamanho}`,
-        `Cor: ${produto.cor}`,
-        `Quantidade: ${produto.quantidade}`,
-        `Preço de custo: R$ ${produto.precoCusto.toFixed(2).replace(".", ",")}`,
-        `Preço de venda: R$ ${produto.precoVenda.toFixed(2).replace(".", ",")}`
-    ].join("\n");
+    const informacoes = [
+        ["Código", produto.codigo],
+        ["Marca", produto.marca],
+        ["Tamanho", produto.tamanho],
+        ["Cor", produto.cor],
+        ["Quantidade", produto.quantidade],
+        ["Preço de custo", `R$ ${produto.precoCusto.toFixed(2).replace(".", ",")}`],
+        ["Preço de venda", `R$ ${produto.precoVenda.toFixed(2).replace(".", ",")}`]
+    ];
+
+    modalDetalhes.innerHTML = "";
+
+    informacoes.forEach(([campo, valor]) => {
+        const linha = document.createElement("div");
+        linha.classList.add("linha-detalhe");
+
+        const nomeCampo = document.createElement("span");
+        nomeCampo.classList.add("nome-campo");
+        nomeCampo.textContent = campo;
+
+        const valorCampo = document.createElement("span");
+        valorCampo.classList.add("valor-campo");
+        valorCampo.textContent = valor;
+
+        linha.appendChild(nomeCampo);
+        linha.appendChild(valorCampo);
+
+        modalDetalhes.appendChild(linha);
+    });
 
     // Atualizar o histórico do produto
     exibirHistorico(produto);

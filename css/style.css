@@ -86,22 +86,64 @@ main {
     background-color: rgba(0, 0, 0, 0.6);
 }
 
-/* Foto ampliada */
+/* Área de resumo do produto */
+.produto-resumo {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+/* Fotografia */
+.foto-container {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: gray;
+}
+
 #modal-foto {
     display: block;
     width: 100%;
-    height: 300px;
+    height: 100%;
     object-fit: contain;
-    background-color: #f8f8f8;
-    border-radius: 8px;
-    margin-top: 16px;
 }
 
-/* Informações do produto */
+/* Lista de informações */
 #modal-detalhes {
-    white-space: pre-line;
-    line-height: 1.8;
-    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    margin: 0;
+}
+
+/* Cada informação */
+.linha-detalhe {
+    display: grid;
+    grid-template-columns: 115px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Nome do campo */
+.nome-campo {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Valor do campo */
+.valor-campo {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 /* Histórico de movimentações */
@@ -236,4 +278,135 @@ main {
 .campo-movimentacao select,
 .campo-movimentacao input {
     width: 100%;
+}
+
+/* Cabeçalho do modal */
+.modal-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.modal-subtitulo {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #64748b;
+    margin-bottom: 5px;
+}
+
+.modal-cabecalho h2 {
+    font-size: 23px;
+    color: #1e293b;
+}
+
+/* Botão de fechar */
+.modal-fechar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 25px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.modal-fechar:hover {
+    background-color: #e2e8f0;
+}
+
+/* Ações do cabeçalho */
+.modal-acoes {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Indicador de disponibilidade */
+.status-estoque {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-estoque.disponivel {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-estoque.esgotado {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+#modal-produto {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: #334155;
+}
+
+#modal-produto h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #172033;
+}
+
+#modal-produto h3 {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+    color: #172033;
+}
+
+#modal-produto hr {
+    margin: 22px 0 18px;
+    border: none;
+    border-top: 1px solid #e2e8f0;
+}
+
+.movimentacao-estoque > h3 {
+    margin-bottom: 12px;
+}
+
+/* Identificação do produto */
+#modal-produto .modal-cabecalho .modal-subtitulo {
+    display: block;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+/* Nome do produto */
+#modal-produto .modal-cabecalho h2 {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    line-height: 1.15;
+    color: #172033;
+}
+
+.linha-detalhe:first-child {
+    padding-top: 0;
+}
+
+.linha-detalhe:last-child {
+    padding-bottom: 0;
 }
