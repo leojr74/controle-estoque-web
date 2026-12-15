@@ -5,6 +5,11 @@ let movimentacoes = [];
 
 let produtoSelecionado = null;
 
+// Elemento de filtros
+const filtroProduto = document.getElementById("filtro-produto");
+const filtroMarca = document.getElementById("filtro-marca");
+const filtroTamanho = document.getElementById("filtro-tamanho");
+
 // Elemento onde os produtos serão exibidos
 const listaProdutos = document.getElementById("lista-produtos");
 
@@ -22,6 +27,152 @@ const tipoMovimentacao = document.getElementById("tipo-movimentacao");
 const quantidadeMovimentacao = document.getElementById("quantidade-movimentacao");
 const observacaoMovimentacao = document.getElementById("observacao-movimentacao");
 const botaoRegistrarMovimentacao = document.getElementById("registrar-movimentacao");
+
+// Preencher o filtro de tipos com os tipos únicos dos produtos
+function preencherFiltroTipos() {
+    const tipos = [...new Set(produtos.map(produto => produto.produto))];
+
+    tipos.sort((a, b) => a.localeCompare(b));
+
+    tipos.forEach(tipo => {
+        const opcao = document.createElement("option");
+
+        opcao.value = tipo;
+        opcao.textContent = tipo;
+
+        filtroProduto.appendChild(opcao);
+    });
+}
+
+// Função para obter valores únicos de um campo específico em uma lista de objetos
+function obterValoresUnicos(lista, campo) {
+    const valores = [...new Set(lista.map(produto => produto[campo]))];
+
+    valores.sort((a, b) => String(a).localeCompare(String(b)));
+
+    return valores;
+}
+
+// Função para atualizar as opções de um filtro com base nos valores fornecidos
+function atualizarOpcoesFiltro(filtro, valores, textoPadrao) {
+    const valorSelecionado = filtro.value;
+
+    filtro.innerHTML = "";
+
+    const opcaoPadrao = document.createElement("option");
+    opcaoPadrao.value = "";
+    opcaoPadrao.textContent = textoPadrao;
+
+    filtro.appendChild(opcaoPadrao);
+
+    valores.forEach(valor => {
+        const opcao = document.createElement("option");
+
+        opcao.value = String(valor);
+        opcao.textContent = String(valor);
+
+        filtro.appendChild(opcao);
+    });
+
+    const selecaoContinuaValida = valores.some(
+        valor => String(valor) === valorSelecionado
+    );
+
+    filtro.value = selecaoContinuaValida ? valorSelecionado : "";
+}
+
+// Função para filtrar produtos com base nos critérios selecionados
+function filtrarProdutosPorCriterios(ignorarFiltro = "") {
+    const tipoSelecionado =
+        ignorarFiltro === "tipo" ? "" : filtroProduto.value;
+
+    const marcaSelecionada =
+        ignorarFiltro === "marca" ? "" : filtroMarca.value;
+
+    const tamanhoSelecionado =
+        ignorarFiltro === "tamanho" ? "" : filtroTamanho.value;
+
+    return produtos.filter(produto => {
+        const correspondeTipo =
+            tipoSelecionado === "" || produto.produto === tipoSelecionado;
+
+        const correspondeMarca =
+            marcaSelecionada === "" || produto.marca === marcaSelecionada;
+
+        const correspondeTamanho =
+            tamanhoSelecionado === "" || produto.tamanho === tamanhoSelecionado;
+
+        return correspondeTipo && correspondeMarca && correspondeTamanho;
+    });
+}
+
+// Atualizar os filtros com base nos produtos filtrados
+function atualizarFiltros() {
+    const tiposDisponiveis = obterValoresUnicos(
+        filtrarProdutosPorCriterios("tipo"),
+        "produto"
+    );
+
+    const marcasDisponiveis = obterValoresUnicos(
+        filtrarProdutosPorCriterios("marca"),
+        "marca"
+    );
+
+    const tamanhosDisponiveis = obterValoresUnicos(
+        filtrarProdutosPorCriterios("tamanho"),
+        "tamanho"
+    );
+
+    atualizarOpcoesFiltro(
+        filtroProduto,
+        tiposDisponiveis,
+        "Todos os tipos"
+    );
+
+    atualizarOpcoesFiltro(
+        filtroMarca,
+        marcasDisponiveis,
+        "Todas as marcas"
+    );
+
+    atualizarOpcoesFiltro(
+        filtroTamanho,
+        tamanhosDisponiveis,
+        "Todos os tamanhos"
+    );
+}
+
+// Preencher o filtro de marcas com as marcas únicas dos produtos
+function preencherFiltroMarcas() {
+    const marcas = [...new Set(produtos.map(produto => produto.marca))];
+
+    marcas.sort((a, b) => a.localeCompare(b));
+
+    marcas.forEach(marca => {
+        const opcao = document.createElement("option");
+
+        opcao.value = marca;
+        opcao.textContent = marca;
+
+        filtroMarca.appendChild(opcao);
+    });
+}
+
+// Preencher o filtro de tamanhos com os tamanhos únicos dos produtos
+function preencherFiltroTamanhos() {
+    const tamanhos = [...new Set(produtos.map(produto => produto.tamanho))];
+
+    tamanhos.sort((a, b) => a.localeCompare(b));
+
+    tamanhos.forEach(tamanho => {
+        const opcao = document.createElement("option");
+
+        opcao.value = tamanho;
+        opcao.textContent = tamanho;
+
+        filtroTamanho.appendChild(opcao);
+    });
+}
 
 // Abrir o modal com os dados do produto selecionado
 function abrirModal(produto) {
@@ -236,11 +387,47 @@ botaoRegistrarMovimentacao.addEventListener("click", () => {
 
 });
 
+// Filtrar produtos ao alterar o tipo selecionado
+filtroProduto.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+
+// Filtrar produtos ao alterar a marca selecionada
+filtroMarca.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+// Filtrar produtos ao alterar o tamanho selecionado
+filtroTamanho.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
 // Criar os cards
 function exibirProdutos() {
     listaProdutos.innerHTML = "";
 
-    produtos.forEach(produto => {
+    const tipoSelecionado = filtroProduto.value;
+    const marcaSelecionada = filtroMarca.value;
+    const tamanhoSelecionado = filtroTamanho.value;
+
+    const produtosFiltrados = produtos.filter(produto => {
+        const correspondeTipo =
+            tipoSelecionado === "" || produto.produto === tipoSelecionado;
+
+        const correspondeMarca =
+            marcaSelecionada === "" || produto.marca === marcaSelecionada;
+
+        const correspondeTamanho =
+        tamanhoSelecionado === "" || produto.tamanho === tamanhoSelecionado;
+
+        return correspondeTipo && correspondeMarca && correspondeTamanho;
+    });
+
+    produtosFiltrados.forEach(produto => {
         const card = document.createElement("div");
 
         card.classList.add("card-produto");
@@ -300,6 +487,9 @@ async function testarLeituraExcel() {
     }));
 
     console.log("Produtos carregados:", produtos.length);
+
+    // Preencher os filtros com os valores únicos
+    atualizarFiltros();
 
     // Exibir os produtos na tela
     exibirProdutos();
