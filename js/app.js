@@ -10,6 +10,7 @@ const filtroProduto = document.getElementById("filtro-produto");
 const filtroMarca = document.getElementById("filtro-marca");
 const filtroTamanho = document.getElementById("filtro-tamanho");
 const filtroCor = document.getElementById("filtro-cor");
+const somenteEmEstoque = document.getElementById("somente-em-estoque");
 
 // Elemento de ordenação
 const ordenacaoPreco = document.getElementById("ordenacao-preco");
@@ -992,6 +993,11 @@ ordenacaoPreco.addEventListener("change", () => {
     exibirProdutos();
 });
 
+// Filtrar produtos ao alterar a opção de somente em estoque
+somenteEmEstoque.addEventListener("change", () => {
+    exibirProdutos();
+});
+
 // Função para calcular a escala necessária para que a imagem rotacionada caiba na área de recorte
 function calcularEscalaRotacao(angulo) {
     const radianos = Math.abs(angulo) * Math.PI / 180;
@@ -1095,6 +1101,8 @@ function exibirProdutos() {
     const corSelecionada = filtroCor.value;
 
     const produtosFiltrados = produtos.filter(produto => {
+        const correspondeEstoque =
+            !somenteEmEstoque.checked || produto.quantidade > 0;
         const correspondeTipo =
             tipoSelecionado === "" || produto.produto === tipoSelecionado;
 
@@ -1107,7 +1115,7 @@ function exibirProdutos() {
         const correspondeCor =
         corSelecionada === "" || produto.cor === corSelecionada;
 
-        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor;
+        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor && correspondeEstoque;
     });
 
     const produtosOrdenados = [...produtosFiltrados];
