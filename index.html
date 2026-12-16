@@ -19,6 +19,9 @@
         <section id="produtos">
             <h2>Produtos</h2>
 
+            <button id="adicionar-produto" type="button">
+                + Adicionar produto
+            </button>
             <div class="filtros">
                 <div class="campo-filtro">
                     <label for="filtro-produto">Tipo de produto</label>
@@ -63,6 +66,108 @@
                 <!-- Os cards dos produtos serão exibidos aqui -->
             </div>
         </section>
+        <dialog id="modal-novo-produto">
+            <div class="modal-conteudo">
+                <h2>Novo produto</h2>
+
+                <label for="novo-codigo">Código</label>
+                <input type="text" id="novo-codigo">
+
+                <label for="novo-produto">Tipo de produto</label>
+                <input type="text" id="novo-produto" placeholder="Ex.: CAMISETA">
+
+                <label for="novo-marca">Marca</label>
+                <input type="text" id="novo-marca">
+
+                <label for="novo-tamanho">Tamanho</label>
+                <input type="text" id="novo-tamanho">
+
+                <label for="novo-cor">Cor</label>
+                <input type="text" id="novo-cor">
+
+                <label for="novo-quantidade">Quantidade inicial</label>
+                <input type="number" id="novo-quantidade" min="0" step="1" value="0">
+
+                <label for="novo-preco-custo">Preço de custo (R$)</label>
+                <input type="text" id="novo-preco-custo" value="R$ 0,00" inputmode="numeric">
+
+                <label for="novo-preco-venda">Preço de venda (R$)</label>
+                <input type="text" id="novo-preco-venda" value="R$ 0,00" inputmode="numeric">
+
+                <label for="novo-foto">Foto do produto</label>
+                <input
+                    type="file"
+                    id="novo-foto"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <div id="editor-foto" hidden>
+                    <div id="area-recorte">
+                        <img id="imagem-recorte" alt="Imagem para recorte">
+                    </div>
+
+                    <label for="zoom-foto">Ajustar zoom</label>
+                    <input
+                        type="range"
+                        id="zoom-foto"
+                        min="1"
+                        max="3"
+                        step="0.01"
+                        value="1"
+                    >
+
+                    <label for="rotacao-foto">Ajustar inclinação</label>
+                    <input
+                        type="range"
+                        id="rotacao-foto"
+                        min="-15"
+                        max="15"
+                        step="0.5"
+                        value="0"
+                    >
+                    <span id="valor-rotacao">0°</span>
+
+                    <button id="girar-90" type="button">
+                        Girar 90°
+                    </button>
+
+                    <button id="aplicar-recorte" type="button">
+                        Aplicar recorte
+                    </button>
+
+                    <p>Arraste a imagem para ajustar o enquadramento.</p>
+                </div>
+
+                <div class="modal-acoes">
+                    <button id="fechar-novo-produto" type="button">
+                        Cancelar
+                    </button>
+
+                    <button id="salvar-novo-produto" type="button">
+                        Salvar produto
+                    </button>
+                </div>
+            </div>
+        </dialog>
+        <dialog id="modal-preview-recorte">
+            <div class="modal-conteudo">
+                <h2>Pré-visualização da foto</h2>
+
+                <div class="foto-container">
+                    <img id="foto-preview-recorte" alt="Foto recortada">
+                </div>
+
+                <div class="modal-acoes">
+                    <button id="refazer-recorte" type="button">
+                        Refazer
+                    </button>
+
+                    <button id="confirmar-recorte" type="button">
+                        Confirmar
+                    </button>
+                </div>
+            </div>
+        </dialog>
         <dialog id="modal-produto">
             <div class="modal-conteudo">
                 <div class="modal-cabecalho">

@@ -410,3 +410,75 @@ main {
 .linha-detalhe:last-child {
     padding-bottom: 0;
 }
+
+#preview-foto-container {
+    margin-top: 12px;
+    width: 150px;
+    height: 180px;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+#preview-foto {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#editor-foto {
+    margin-top: 15px;
+}
+
+#area-recorte {
+    width: 240px;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 12px;
+    background-color: #eee;
+    border-radius: 8px;
+    touch-action: none;
+}
+
+#imagem-recorte {
+    position: absolute;
+    max-width: none;
+    max-height: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#zoom-foto {
+    display: block;
+    width: 240px;
+    margin-top: 8px;
+}
+
+#modal-preview-recorte {
+    width: min(90vw, 380px);
+    max-width: 380px;
+    padding: 20px;
+    border: none;
+    border-radius: 14px;
+}
+
+#modal-preview-recorte .foto-container {
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 4 / 5;
+    margin: 15px auto;
+    overflow: hidden;
+}
+
+#foto-preview-recorte {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+#modal-preview-recorte .modal-acoes {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
