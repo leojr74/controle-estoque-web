@@ -11,253 +11,292 @@
 </head>
 <body>
 
-    <header>
-        <h1>Controle de Estoque</h1>
-    </header>
+    <!-- Área de autenticação -->
+    <section id="tela-login">
+        <h2>Acesso ao Sistema</h2>
 
-    <main>
-        <section id="produtos">
-            <h2>Produtos</h2>
-
-            <button id="adicionar-produto" type="button">
-                + Adicionar produto
-            </button>
-            <div class="filtros">
-                <div class="campo-filtro">
-                    <label for="filtro-produto">Tipo de produto</label>
-                    <select id="filtro-produto">
-                        <option value="">Todos os tipos</option>
-                    </select>
-                </div>
-
-                <div class="campo-filtro">
-                    <label for="filtro-marca">Marca</label>
-                    <select id="filtro-marca">
-                        <option value="">Todas as marcas</option>
-                    </select>
-                </div>
-
-                <div class="campo-filtro">
-                    <label for="filtro-tamanho">Tamanho</label>
-                    <select id="filtro-tamanho">
-                        <option value="">Todos os tamanhos</option>
-                    </select>
-                </div>
-
-                <div class="campo-filtro">
-                    <label for="filtro-cor">Cor</label>
-                    <select id="filtro-cor">
-                        <option value="">Todas as cores</option>
-                    </select>
-                </div>
-
-                <div class="campo-filtro">
-                    <label for="ordenacao-preco">Ordenar por preço</label>
-                    <select id="ordenacao-preco">
-                        <option value="">Padrão</option>
-                        <option value="menor">Menor preço</option>
-                        <option value="maior">Maior preço</option>
-                    </select>
-                </div>
-                <label class="filtro-estoque">
-                    <input type="checkbox" id="somente-em-estoque">
-                    Mostrar somente produtos em estoque
-                </label>
-
-            </div>
-
-            <div id="lista-produtos">
-                <!-- Os cards dos produtos serão exibidos aqui -->
-            </div>
-        </section>
-        <dialog id="modal-novo-produto">
-            <div class="modal-conteudo">
-                <h2>Novo produto</h2>
-
-                <label for="novo-codigo">Código</label>
-                <input type="text" id="novo-codigo">
-
-                <label for="novo-produto">Tipo de produto</label>
-                <input type="text" id="novo-produto" placeholder="Ex.: CAMISETA">
-
-                <label for="novo-marca">Marca</label>
-                <input type="text" id="novo-marca">
-
-                <label for="novo-tamanho">Tamanho</label>
-                <input type="text" id="novo-tamanho">
-
-                <label for="novo-cor">Cor</label>
-                <input type="text" id="novo-cor">
-
-                <label for="novo-quantidade">Quantidade inicial</label>
-                <input type="number" id="novo-quantidade" min="0" step="1" value="0">
-
-                <label for="novo-preco-custo">Preço de custo (R$)</label>
-                <input type="text" id="novo-preco-custo" value="R$ 0,00" inputmode="numeric">
-
-                <label for="novo-preco-venda">Preço de venda (R$)</label>
-                <input type="text" id="novo-preco-venda" value="R$ 0,00" inputmode="numeric">
-
-                <label for="novo-foto">Foto do produto</label>
+        <form id="form-login">
+            <div>
+                <label for="login-email">E-mail</label>
                 <input
-                    type="file"
-                    id="novo-foto"
-                    accept="image/jpeg,image/png,image/webp"
+                    type="email"
+                    id="login-email"
+                    placeholder="exemplo@email.com"
+                    required
+                    autocomplete="username"
                 >
+            </div>
 
-                <div id="editor-foto" hidden>
-                    <div id="area-recorte">
-                        <img id="imagem-recorte" alt="Imagem para recorte">
+            <div>
+                <label for="login-senha">Senha</label>
+                <input
+                    type="password"
+                    id="login-senha"
+                    placeholder="Digite sua senha"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <button type="submit" id="botao-login">
+                Entrar
+            </button>
+
+            <p id="mensagem-login"></p>
+        </form>
+    </section>
+
+    <!-- Área principal do sistema -->
+    <div id="app-container" hidden>
+
+        <header>
+            <h1>Controle de Estoque</h1>
+            <button type="button" id="botao-sair">Sair</button>
+        </header>
+
+        <main>
+            <section id="produtos">
+                <h2>Produtos</h2>
+
+                <button id="adicionar-produto" type="button">
+                    + Adicionar produto
+                </button>
+                <div class="filtros">
+                    <div class="campo-filtro">
+                        <label for="filtro-produto">Tipo de produto</label>
+                        <select id="filtro-produto">
+                            <option value="">Todos os tipos</option>
+                        </select>
                     </div>
 
-                    <label for="zoom-foto">Ajustar zoom</label>
+                    <div class="campo-filtro">
+                        <label for="filtro-marca">Marca</label>
+                        <select id="filtro-marca">
+                            <option value="">Todas as marcas</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-filtro">
+                        <label for="filtro-tamanho">Tamanho</label>
+                        <select id="filtro-tamanho">
+                            <option value="">Todos os tamanhos</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-filtro">
+                        <label for="filtro-cor">Cor</label>
+                        <select id="filtro-cor">
+                            <option value="">Todas as cores</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-filtro">
+                        <label for="ordenacao-preco">Ordenar por preço</label>
+                        <select id="ordenacao-preco">
+                            <option value="">Padrão</option>
+                            <option value="menor">Menor preço</option>
+                            <option value="maior">Maior preço</option>
+                        </select>
+                    </div>
+                    <label class="filtro-estoque">
+                        <input type="checkbox" id="somente-em-estoque">
+                        Mostrar somente produtos em estoque
+                    </label>
+
+                </div>
+
+                <div id="lista-produtos">
+                    <!-- Os cards dos produtos serão exibidos aqui -->
+                </div>
+            </section>
+            <dialog id="modal-novo-produto">
+                <div class="modal-conteudo">
+                    <h2>Novo produto</h2>
+
+                    <label for="novo-codigo">Código</label>
+                    <input type="text" id="novo-codigo">
+
+                    <label for="novo-produto">Tipo de produto</label>
+                    <input type="text" id="novo-produto" placeholder="Ex.: CAMISETA">
+
+                    <label for="novo-marca">Marca</label>
+                    <input type="text" id="novo-marca">
+
+                    <label for="novo-tamanho">Tamanho</label>
+                    <input type="text" id="novo-tamanho">
+
+                    <label for="novo-cor">Cor</label>
+                    <input type="text" id="novo-cor">
+
+                    <label for="novo-quantidade">Quantidade inicial</label>
+                    <input type="number" id="novo-quantidade" min="0" step="1" value="0">
+
+                    <label for="novo-preco-custo">Preço de custo (R$)</label>
+                    <input type="text" id="novo-preco-custo" value="R$ 0,00" inputmode="numeric">
+
+                    <label for="novo-preco-venda">Preço de venda (R$)</label>
+                    <input type="text" id="novo-preco-venda" value="R$ 0,00" inputmode="numeric">
+
+                    <label for="novo-foto">Foto do produto</label>
                     <input
-                        type="range"
-                        id="zoom-foto"
-                        min="1"
-                        max="3"
-                        step="0.01"
-                        value="1"
+                        type="file"
+                        id="novo-foto"
+                        accept="image/jpeg,image/png,image/webp"
                     >
 
-                    <label for="rotacao-foto">Ajustar inclinação</label>
-                    <input
-                        type="range"
-                        id="rotacao-foto"
-                        min="-15"
-                        max="15"
-                        step="0.5"
-                        value="0"
-                    >
-                    <span id="valor-rotacao">0°</span>
+                    <div id="editor-foto" hidden>
+                        <div id="area-recorte">
+                            <img id="imagem-recorte" alt="Imagem para recorte">
+                        </div>
 
-                    <button id="girar-90" type="button">
-                        Girar 90°
-                    </button>
+                        <label for="zoom-foto">Ajustar zoom</label>
+                        <input
+                            type="range"
+                            id="zoom-foto"
+                            min="1"
+                            max="3"
+                            step="0.01"
+                            value="1"
+                        >
 
-                    <button id="aplicar-recorte" type="button">
-                        Aplicar recorte
-                    </button>
+                        <label for="rotacao-foto">Ajustar inclinação</label>
+                        <input
+                            type="range"
+                            id="rotacao-foto"
+                            min="-15"
+                            max="15"
+                            step="0.5"
+                            value="0"
+                        >
+                        <span id="valor-rotacao">0°</span>
 
-                    <p>Arraste a imagem para ajustar o enquadramento.</p>
-                </div>
+                        <button id="girar-90" type="button">
+                            Girar 90°
+                        </button>
 
-                <div class="modal-acoes">
-                    <button id="fechar-novo-produto" type="button">
-                        Cancelar
-                    </button>
+                        <button id="aplicar-recorte" type="button">
+                            Aplicar recorte
+                        </button>
 
-                    <button id="salvar-novo-produto" type="button">
-                        Salvar produto
-                    </button>
-                </div>
-            </div>
-        </dialog>
-        <dialog id="modal-preview-recorte">
-            <div class="modal-conteudo">
-                <h2>Pré-visualização da foto</h2>
-
-                <div class="foto-container">
-                    <img id="foto-preview-recorte" alt="Foto recortada">
-                </div>
-
-                <div class="modal-acoes">
-                    <button id="refazer-recorte" type="button">
-                        Refazer
-                    </button>
-
-                    <button id="confirmar-recorte" type="button">
-                        Confirmar
-                    </button>
-                </div>
-            </div>
-        </dialog>
-        <dialog id="modal-produto">
-            <div class="modal-conteudo">
-                <div class="modal-cabecalho">
-                    <div>
-                        <span class="modal-subtitulo">DETALHES DO PRODUTO</span>
-                        <h2 id="modal-nome"></h2>
+                        <p>Arraste a imagem para ajustar o enquadramento.</p>
                     </div>
 
                     <div class="modal-acoes">
-                        <span id="status-estoque" class="status-estoque"></span>
+                        <button id="fechar-novo-produto" type="button">
+                            Cancelar
+                        </button>
 
-                        <button
-                            id="fechar-modal"
-                            class="modal-fechar"
-                            type="button"
-                            aria-label="Fechar janela"
-                        >
-                            &times;
+                        <button id="salvar-novo-produto" type="button">
+                            Salvar produto
                         </button>
                     </div>
                 </div>
-
-                <div class="produto-resumo">
+            </dialog>
+            <dialog id="modal-preview-recorte">
+                <div class="modal-conteudo">
+                    <h2>Pré-visualização da foto</h2>
 
                     <div class="foto-container">
-                        <img id="modal-foto" src="" alt="Foto do produto">
+                        <img id="foto-preview-recorte" alt="Foto recortada">
                     </div>
 
-                    <div id="modal-detalhes"></div>
+                    <div class="modal-acoes">
+                        <button id="refazer-recorte" type="button">
+                            Refazer
+                        </button>
 
+                        <button id="confirmar-recorte" type="button">
+                            Confirmar
+                        </button>
+                    </div>
                 </div>
-
-                <hr>
-
-                <h3>Movimentar estoque</h3>
-
-                <div class="movimentacao-estoque">
-
-                    <div class="campos-principais">
-                        <div class="campo-movimentacao">
-                            <label for="tipo-movimentacao">Tipo de movimentação</label>
-
-                            <select id="tipo-movimentacao">
-                                <option value="entrada">Entrada</option>
-                                <option value="saida">Saída</option>
-                            </select>
+            </dialog>
+            <dialog id="modal-produto">
+                <div class="modal-conteudo">
+                    <div class="modal-cabecalho">
+                        <div>
+                            <span class="modal-subtitulo">DETALHES DO PRODUTO</span>
+                            <h2 id="modal-nome"></h2>
                         </div>
 
-                        <div class="campo-movimentacao">
-                            <label for="quantidade-movimentacao">Quantidade</label>
+                        <div class="modal-acoes">
+                            <span id="status-estoque" class="status-estoque"></span>
 
-                            <input
-                                type="number"
-                                id="quantidade-movimentacao"
-                                min="1"
-                                step="1"
-                                placeholder="Informe a quantidade"
+                            <button
+                                id="fechar-modal"
+                                class="modal-fechar"
+                                type="button"
+                                aria-label="Fechar janela"
                             >
+                                &times;
+                            </button>
                         </div>
+                    </div>
+
+                    <div class="produto-resumo">
+
+                        <div class="foto-container">
+                            <img id="modal-foto" src="" alt="Foto do produto">
+                        </div>
+
+                        <div id="modal-detalhes"></div>
 
                     </div>
 
-                    <label for="observacao-movimentacao">Observação (opcional)</label>
+                    <hr>
 
-                    <input
-                        type="text"
-                        id="observacao-movimentacao"
-                        placeholder="Ex.: reposição, venda, troca..."
-                    >
+                    <h3>Movimentar estoque</h3>
 
-                    <button id="registrar-movimentacao" type="button">
-                        Registrar movimentação
-                    </button>
-                    <div class="historico-container">
-                        <h3>Últimas movimentações</h3>
+                    <div class="movimentacao-estoque">
 
-                        <div id="historico-movimentacoes">
-                            <!-- As movimentações serão exibidas aqui -->
+                        <div class="campos-principais">
+                            <div class="campo-movimentacao">
+                                <label for="tipo-movimentacao">Tipo de movimentação</label>
+
+                                <select id="tipo-movimentacao">
+                                    <option value="entrada">Entrada</option>
+                                    <option value="saida">Saída</option>
+                                </select>
+                            </div>
+
+                            <div class="campo-movimentacao">
+                                <label for="quantidade-movimentacao">Quantidade</label>
+
+                                <input
+                                    type="number"
+                                    id="quantidade-movimentacao"
+                                    min="1"
+                                    step="1"
+                                    placeholder="Informe a quantidade"
+                                >
+                            </div>
+
+                        </div>
+
+                        <label for="observacao-movimentacao">Observação (opcional)</label>
+
+                        <input
+                            type="text"
+                            id="observacao-movimentacao"
+                            placeholder="Ex.: reposição, venda, troca..."
+                        >
+
+                        <button id="registrar-movimentacao" type="button">
+                            Registrar movimentação
+                        </button>
+                        <div class="historico-container">
+                            <h3>Últimas movimentações</h3>
+
+                            <div id="historico-movimentacoes">
+                                <!-- As movimentações serão exibidas aqui -->
+                            </div>
                         </div>
                     </div>
+                    
                 </div>
-                
-            </div>
-        </dialog>
-    </main>
-
-    <script src="js/app.js"></script>
+            </dialog>
+        </main>
+    </div> <!-- Fim do app-container -->
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

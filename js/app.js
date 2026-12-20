@@ -1,4 +1,3 @@
-
 let produtos = [];
 
 let movimentacoes = [];
