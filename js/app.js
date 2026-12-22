@@ -1,3 +1,5 @@
+import { supabase } from "./supabase.js";
+
 let produtos = [];
 
 let movimentacoes = [];
@@ -28,9 +30,8 @@ const novoProduto = document.getElementById("novo-produto");
 const novoMarca = document.getElementById("novo-marca");
 const novoTamanho = document.getElementById("novo-tamanho");
 const novoCor = document.getElementById("novo-cor");
-const novoQuantidade = document.getElementById("novo-quantidade");
-const novoPrecoCusto = document.getElementById("novo-preco-custo");
-const novoPrecoVenda = document.getElementById("novo-preco-venda");
+const novopreco_custo = document.getElementById("novo-preco-custo");
+const novopreco_venda = document.getElementById("novo-preco-venda");
 
 // Elementos do editor de fotos
 const previewFotoContainer = document.getElementById("preview-foto-container");
@@ -48,6 +49,7 @@ let arrastandoFoto = false;
 let inicioArrasteX = 0;
 let inicioArrasteY = 0;
 const ponteirosAtivos = new Map();
+
 // Referências iniciais do gesto de pinça
 let distanciaInicialPinch = 0;
 let zoomInicialPinch = 1;
@@ -77,6 +79,19 @@ const botaoFecharModal = document.getElementById("fechar-modal");
 const modalFoto = document.getElementById("modal-foto");
 const historicoMovimentacoes = document.getElementById("historico-movimentacoes");
 const statusEstoque = document.getElementById("status-estoque");
+
+// Elementos do modal de edição de produto
+const modalEditarProduto = document.getElementById("modal-editar-produto");
+const botaoAbrirEditarProduto = document.getElementById("abrir-editar-produto");
+const botaoFecharEditarProduto = document.getElementById("fechar-editar-produto");
+const botaoSalvarEditarProduto = document.getElementById("salvar-editar-produto");
+const editarCodigo = document.getElementById("editar-codigo");
+const editarProduto = document.getElementById("editar-produto");
+const editarMarca = document.getElementById("editar-marca");
+const editarTamanho = document.getElementById("editar-tamanho");
+const editarCor = document.getElementById("editar-cor");
+const editarPrecoCusto = document.getElementById("editar-preco-custo");
+const editarPrecoVenda = document.getElementById("editar-preco-venda");
 
 // Elementos da movimentação de estoque
 const tipoMovimentacao = document.getElementById("tipo-movimentacao");
@@ -113,10 +128,9 @@ function limparFormularioNovoProduto() {
     novoMarca.value = "";
     novoTamanho.value = "";
     novoCor.value = "";
-    novoQuantidade.value = "0";
 
-    novoPrecoCusto.value = "R$ 0,00";
-    novoPrecoVenda.value = "R$ 0,00";
+    novopreco_custo.value = "R$ 0,00";
+    novopreco_venda.value = "R$ 0,00";
 
     novoFoto.value = "";
     fotoRecortada = null;
@@ -126,61 +140,56 @@ function limparFormularioNovoProduto() {
 }
 
 // Função para cadastrar um novo produto
-function cadastrarNovoProduto() {
-    if (!validarNovoProduto()) {
+async function cadastrarNovoProduto() {
+    if (!validarProduto({
+        campos: [
+            novoCodigo,
+            novoProduto,
+            novoMarca,
+            novoTamanho,
+            novoCor,
+            novopreco_custo,
+            novopreco_venda
+        ],
+        precoCusto: novopreco_custo,
+        precoVenda: novopreco_venda
+    })) {
         return;
     }
-
-    const novoId = Math.max(
-        0,
-        ...produtos.map(produto => produto.id)
-    ) + 1;
-    
-    const arquivoFoto = novoFoto.files[0];
-
-    const fotoProduto = fotoRecortada
-        ? URL.createObjectURL(fotoRecortada)
-        : arquivoFoto
-            ? URL.createObjectURL(arquivoFoto)
-            : "";
-
+        
     const produto = {
-        id: novoId,
         codigo: novoCodigo.value.trim(),
         produto: novoProduto.value.trim().toUpperCase(),
         marca: novoMarca.value.trim().toUpperCase(),
         tamanho: novoTamanho.value.trim().toUpperCase(),
         cor: novoCor.value.trim().toUpperCase(),
-        quantidade: Number(novoQuantidade.value),
-        precoCusto: converterParaCentavos(novoPrecoCusto.value),
-        precoVenda: converterParaCentavos(novoPrecoVenda.value),
-        foto: fotoProduto
+        preco_custo: converterParaCentavos(novopreco_custo.value),
+        preco_venda: converterParaCentavos(novopreco_venda.value),
+        foto_path: null
     };
 
-    produtos.push(produto);
-    atualizarFiltros();
-    exibirProdutos();
+    const { error } = await supabase
+        .from("produtos")
+        .insert(produto);
+
+    if (error) {
+        console.error("Erro ao cadastrar produtos:", error);
+        alert("Não foi possível cadastrar o produto. Tente novamente.");
+        return;
+    }
 
     alert("Produto cadastrado com sucesso!");
 
+    
     limparFormularioNovoProduto();
     novoCodigo.focus();
 
+    await carregarProdutos();
 }
 
-// Função para validar os campos obrigatórios do novo produto
-function validarNovoProduto() {
-    const camposObrigatorios = [
-        document.getElementById("novo-codigo"),
-        document.getElementById("novo-produto"),
-        document.getElementById("novo-marca"),
-        document.getElementById("novo-tamanho"),
-        document.getElementById("novo-cor"),
-        document.getElementById("novo-preco-custo"),
-        document.getElementById("novo-preco-venda")
-    ];
-
-    const algumCampoVazio = camposObrigatorios.some(
+// Função para validar os campos obrigatórios do novo produto e de edição
+function validarProduto({ campos, quantidade = null, precoCusto, precoVenda }) {
+    const algumCampoVazio = campos.some(
         campo => campo.value.trim() === ""
     );
 
@@ -188,18 +197,11 @@ function validarNovoProduto() {
         alert("Preencha todos os campos obrigatórios.");
         return false;
     }
+    
+    const custo = converterParaCentavos(precoCusto.value);
+    const venda = converterParaCentavos(precoVenda.value);
 
-    const quantidade = Number(novoQuantidade.value);
-
-    if (!Number.isInteger(quantidade) || quantidade < 0) {
-        alert("Informe uma quantidade inteira igual ou maior que zero.");
-        return false;
-    }
-
-    const precoCusto = converterParaCentavos(novoPrecoCusto.value);
-    const precoVenda = converterParaCentavos(novoPrecoVenda.value);
-
-    if (precoCusto <= 0 || precoVenda <= 0) {
+    if (custo <= 0 || venda <= 0) {
         alert("Os preços de custo e venda devem ser maiores que zero.");
         return false;
     }
@@ -207,13 +209,32 @@ function validarNovoProduto() {
     return true;
 }
 
+// Função para abrir modal de edição de produto preenchido
+function abrirModalEditarProduto(produto) {
+    editarCodigo.value = produto.codigo || "";
+    editarProduto.value = produto.produto || "";
+    editarMarca.value = produto.marca || "";
+    editarTamanho.value = produto.tamanho || "";
+    editarCor.value = produto.cor || "";
+    editarPrecoCusto.value = (produto.preco_custo / 100).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+    editarPrecoVenda.value = (produto.preco_venda / 100).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+    modalEditarProduto.showModal();
+}
+
 // Adiciona o evento de input para formatar os campos de preço
-novoPrecoCusto.addEventListener("input", () => {
-    formatarMoeda(novoPrecoCusto);
+novopreco_custo.addEventListener("input", () => {
+    formatarMoeda(novopreco_custo);
 });
 
-novoPrecoVenda.addEventListener("input", () => {
-    formatarMoeda(novoPrecoVenda);
+novopreco_venda.addEventListener("input", () => {
+    formatarMoeda(novopreco_venda);
 });
 
 // Função para limitar a posição da imagem dentro da área de recorte
@@ -236,22 +257,6 @@ function limitarPosicaoImagem() {
 
     imagemRecorte.style.left = `${posicaoX}px`;
     imagemRecorte.style.top = `${posicaoY}px`;
-}
-
-// Preencher o filtro de tipos com os tipos únicos dos produtos
-function preencherFiltroTipos() {
-    const tipos = [...new Set(produtos.map(produto => produto.produto))];
-
-    tipos.sort((a, b) => a.localeCompare(b));
-
-    tipos.forEach(tipo => {
-        const opcao = document.createElement("option");
-
-        opcao.value = tipo;
-        opcao.textContent = tipo;
-
-        filtroProduto.appendChild(opcao);
-    });
 }
 
 // Função para obter valores únicos de um campo específico em uma lista de objetos
@@ -369,38 +374,6 @@ function atualizarFiltros() {
     );
 }
 
-// Preencher o filtro de marcas com as marcas únicas dos produtos
-function preencherFiltroMarcas() {
-    const marcas = [...new Set(produtos.map(produto => produto.marca))];
-
-    marcas.sort((a, b) => a.localeCompare(b));
-
-    marcas.forEach(marca => {
-        const opcao = document.createElement("option");
-
-        opcao.value = marca;
-        opcao.textContent = marca;
-
-        filtroMarca.appendChild(opcao);
-    });
-}
-
-// Preencher o filtro de tamanhos com os tamanhos únicos dos produtos
-function preencherFiltroTamanhos() {
-    const tamanhos = [...new Set(produtos.map(produto => produto.tamanho))];
-
-    tamanhos.sort((a, b) => a.localeCompare(b));
-
-    tamanhos.forEach(tamanho => {
-        const opcao = document.createElement("option");
-
-        opcao.value = tamanho;
-        opcao.textContent = tamanho;
-
-        filtroTamanho.appendChild(opcao);
-    });
-}
-
 // Abrir o modal com os dados do produto selecionado
 function abrirModal(produto) {
     produtoSelecionado = produto;
@@ -413,7 +386,7 @@ function abrirModal(produto) {
         statusEstoque.textContent = "Sem estoque";
         statusEstoque.className = "status-estoque esgotado";
     }
-    modalFoto.src = produto.foto;
+    modalFoto.src = produto.foto_path || "";
     modalFoto.alt = produto.produto;
 
     const informacoes = [
@@ -422,12 +395,12 @@ function abrirModal(produto) {
         ["Tamanho", produto.tamanho],
         ["Cor", produto.cor],
         ["Quantidade", produto.quantidade],
-        ["Preço de custo", (produto.precoCusto / 100).toLocaleString("pt-BR", {
+        ["Preço de custo", (produto.preco_custo / 100).toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL"
         })],
 
-        ["Preço de venda", (produto.precoVenda / 100).toLocaleString("pt-BR", {
+        ["Preço de venda", (produto.preco_venda / 100).toLocaleString("pt-BR", {
             style: "currency",
             currency: "BRL"
         })]
@@ -461,9 +434,9 @@ function abrirModal(produto) {
 }
 
 // Registrar movimentação de estoque
-function registrarMovimentacao(produto) {
+async function registrarMovimentacao(produto) {
 
-    const tipo = tipoMovimentacao.value;
+    const tipo = tipoMovimentacao.value.toUpperCase();
     const quantidade = Number(quantidadeMovimentacao.value);
     const observacao = observacaoMovimentacao.value.trim();
 
@@ -473,54 +446,77 @@ function registrarMovimentacao(produto) {
         return;
     }
 
-    // Guardar o saldo atual
-    const saldoAnterior = produto.quantidade;
+    const { data, error } = await supabase.rpc("registrar_movimentacao", {
+        p_produto_id: produto.id,
+        p_tipo: tipo,
+        p_quantidade: quantidade,
+        p_observacao: observacao || null
+    });
 
-    // Calcular o novo saldo
-    let novoSaldo;
-
-    if (tipo === "entrada") {
-        novoSaldo = saldoAnterior + quantidade;
-    } else {
-        novoSaldo = saldoAnterior - quantidade;
-    }
-
-    // Impedir estoque negativo
-    if (novoSaldo < 0) {
-        alert("Estoque insuficiente para realizar essa saída.");
+    if (error) {
+        console.error("Erro ao registrar movimentação:", error);
+        alert("Não foi possível registrar a movimentação. Tente novamente.");
         return;
     }
 
-    // Atualizar a quantidade do produto
-    produto.quantidade = novoSaldo;
-
-    // Criar o registro da movimentação
-    const movimentacao = {
-        idProduto: produto.id,
-        tipo: tipo,
-        quantidade: quantidade,
-        saldoAnterior: saldoAnterior,
-        saldoPosterior: novoSaldo,
-        observacao: observacao,
-        data: new Date().toISOString()
-    };
-
-    // Adicionar ao histórico
-    movimentacoes.push(movimentacao);
+    // `data` é o novo saldo retornado pela função
 
     alert("Movimentação registrada com sucesso!");
-
-    console.log("Histórico de movimentações:", movimentacoes);
 
     // Limpar os campos
     quantidadeMovimentacao.value = "";
     observacaoMovimentacao.value = "";
 
     // Atualizar a apresentação dos produtos
-    exibirProdutos();
+    await carregarProdutos(); // recarrega do banco
 
     // Atualizar os detalhes do modal
-    abrirModal(produto);
+    modalProduto.close()
+}
+
+// Função para salvar edição de produto
+async function salvarEditarProduto() {
+    if (!validarProduto({
+        campos: [
+            editarCodigo,
+            editarProduto,
+            editarMarca,
+            editarTamanho,
+            editarCor,
+            editarPrecoCusto,
+            editarPrecoVenda
+        ],
+        precoCusto: editarPrecoCusto,
+        precoVenda: editarPrecoVenda
+    })) {
+        return;
+    }
+
+    const alteracoes = {
+        codigo: editarCodigo.value.trim(),
+        produto: editarProduto.value.trim().toUpperCase(),
+        marca: editarMarca.value.trim().toUpperCase(),
+        tamanho: editarTamanho.value.trim().toUpperCase(),
+        cor: editarCor.value.trim().toUpperCase(),
+        preco_custo: converterParaCentavos(editarPrecoCusto.value),
+        preco_venda: converterParaCentavos(editarPrecoVenda.value)
+    };
+
+    const { error } = await supabase
+        .from("produtos")
+        .update(alteracoes)
+        .eq("id", produtoSelecionado.id);
+
+    if (error) {
+        console.error("Erro ao editar produto:", error);
+        alert("Não foi possível salvar as alterações. Tente novamente.");
+        return;
+    }
+
+    alert("Produto atualizado com sucesso!");
+    modalEditarProduto.close();
+    await carregarProdutos();
+    modalProduto.close();
 }
 
 // Exibir as três últimas movimentações do produto
@@ -614,6 +610,28 @@ botaoFecharNovoProduto.addEventListener("click", () => {
 modalNovoProduto.addEventListener("click", (evento) => {
     if (evento.target === modalNovoProduto) {
         modalNovoProduto.close();
+    }
+});
+
+// Abrir o modal de edição de produto ao clicar o botão
+botaoAbrirEditarProduto.addEventListener("click", () => {
+    abrirModalEditarProduto(produtoSelecionado);
+});
+
+// Salva a edição do produto
+botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
+
+// Fechar o modal de edição de produto ao clicar no botão
+botaoFecharEditarProduto.addEventListener("click", () => {
+    modalEditarProduto.close();
+});
+
+// Fechar o modal de edição de produto ao clicar fora da janela
+botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
+
+modalEditarProduto.addEventListener("click", (evento) => {
+    if (evento.target === modalEditarProduto) {
+        modalEditarProduto.close();
     }
 });
 
@@ -1120,9 +1138,9 @@ function exibirProdutos() {
     const produtosOrdenados = [...produtosFiltrados];
 
     if (ordenacaoPreco.value === "menor") {
-        produtosOrdenados.sort((a, b) => a.precoVenda - b.precoVenda);
+        produtosOrdenados.sort((a, b) => a.preco_venda - b.preco_venda);
     } else if (ordenacaoPreco.value === "maior") {
-        produtosOrdenados.sort((a, b) => b.precoVenda - a.precoVenda);
+        produtosOrdenados.sort((a, b) => b.preco_venda - a.preco_venda);
     }
 
     produtosOrdenados.forEach(produto => {
@@ -1135,7 +1153,7 @@ function exibirProdutos() {
         });
 
         card.innerHTML = `
-            <img src="${produto.foto}" alt="${produto.produto}">
+            <img src="${produto.foto_path || ""}" alt="${produto.produto}">
 
             <div class="card-info">
                 <h3>${produto.produto}</h3>
@@ -1143,7 +1161,7 @@ function exibirProdutos() {
                 <p>Tamanho: ${produto.tamanho}</p>
                 <p>Cor: ${produto.cor}</p>
                 <p>Quantidade: ${produto.quantidade}</p>
-                <strong>${(produto.precoVenda / 100).toLocaleString("pt-BR", {
+                <strong>${(produto.preco_venda / 100).toLocaleString("pt-BR", {
                     style: "currency",
                     currency: "BRL"
                 })}</strong>
@@ -1154,46 +1172,47 @@ function exibirProdutos() {
     });
 }
 
-// Executar a exibição
-exibirProdutos();
+// Cria função para exibir mensagem de erro ao carregar produtos
+function exibirMensagemLista(texto) {
+    listaProdutos.innerHTML = "";
+
+    const p = document.createElement("p");
+    p.classList.add("mensagem-lista");
+    p.textContent = texto;
+
+    listaProdutos.appendChild(p);
+}
 
 // TESTE: leitura da planilha Excel
 
-async function testarLeituraExcel() {
-    const resposta = await fetch("estoque.xlsx");
+async function carregarProdutos() {
+    const { data, error } = await supabase
+        .from("produtos")
+        .select("*");
 
-    const dadosArquivo = await resposta.arrayBuffer();
+    if (error) {
+        console.error("Erro ao carregar produtos:", error);
 
-    const workbook = XLSX.read(dadosArquivo, {
-        type: "array"
-    });
+        if (error.status === 401 || error.code === "PGRST301") {
+            window.dispatchEvent(new CustomEvent("sessao-expirada"));
+            return;
+        }
 
-    const primeiraAba = workbook.Sheets[workbook.SheetNames[0]];
+        exibirMensagemLista(
+            "Não foi possível carregar os produtos. Tente novamente."
+        );
+        return;
+    }
 
-    const dados = XLSX.utils.sheet_to_json(primeiraAba);
+    produtos = data;
 
-    // Transformar os dados da planilha em produtos
-    produtos = dados.map((linha, indice) => ({
-        id: indice + 1,
-        codigo: linha["Código"],
-        produto: linha["Produto"],
-        marca: linha["Marca"],
-        tamanho: linha["Tamanho"],
-        cor: linha["Cor"],
-        quantidade: Number(linha["Quantidade"]),
-        precoCusto: Math.round(Number(linha["Preço custo"]) * 100),
-        precoVenda: Math.round(Number(linha["Preço venda"]) * 100),
+    if (produtos.length === 0) {
+        exibirMensagemLista("Nenhum produto cadastrado.");
+        return;
+    }
 
-        foto: `fotos/imagem${String(indice + 1).padStart(3, "0")}.jpg`
-    }));
-
-    console.log("Produtos carregados:", produtos.length);
-
-    // Preencher os filtros com os valores únicos
     atualizarFiltros();
-
-    // Exibir os produtos na tela
     exibirProdutos();
 }
 
-testarLeituraExcel();
+carregarProdutos();

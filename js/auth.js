@@ -16,6 +16,12 @@ const botaoSair = document.getElementById("botao-sair");
 // Controle para evitar carregar o app mais de uma vez
 let appCarregado = false;
 
+// Cria evento para identificar sessão expirada
+window.addEventListener("sessao-expirada", async () => {
+    await supabase.auth.signOut();
+    abrirLogin();
+});
+
 // Mostra o sistema de estoque
 async function abrirSistema() {
     telaLogin.hidden = true;

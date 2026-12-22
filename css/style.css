@@ -482,3 +482,9 @@ main {
     justify-content: space-between;
     gap: 10px;
 }
+
+.mensagem-lista {
+    text-align: center;
+    color: #666;
+    padding: 1rem;
+}
