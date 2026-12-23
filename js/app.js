@@ -33,13 +33,12 @@ const novoCor = document.getElementById("novo-cor");
 const novopreco_custo = document.getElementById("novo-preco-custo");
 const novopreco_venda = document.getElementById("novo-preco-venda");
 
-// Elementos do editor de fotos
-const previewFotoContainer = document.getElementById("preview-foto-container");
-const previewFoto = document.getElementById("preview-foto");
-const editorFoto = document.getElementById("editor-foto");
+// Elemento do modal de edição de foto
+const modalEditorFoto = document.getElementById("modal-editor-foto");
 const areaRecorte = document.getElementById("area-recorte");
 const imagemRecorte = document.getElementById("imagem-recorte");
 const zoomFoto = document.getElementById("zoom-foto");
+const novoFotoPreview = document.getElementById("novo-foto-preview");
 let escalaBase = 1;
 let larguraImagemBase = 0;
 let alturaImagemBase = 0;
@@ -135,8 +134,10 @@ function limparFormularioNovoProduto() {
     novoFoto.value = "";
     fotoRecortada = null;
     imagemRecorte.src = "";
-    editorFoto.hidden = true;
     zoomFoto.value = 1;
+
+    novoFotoPreview.src = "";
+    novoFotoPreview.hidden = true;
 }
 
 // Função para cadastrar um novo produto
@@ -168,9 +169,11 @@ async function cadastrarNovoProduto() {
         foto_path: null
     };
 
-    const { error } = await supabase
+    const { data, error } = await supabase
         .from("produtos")
-        .insert(produto);
+        .insert(produto)
+        .select()
+        .single();
 
     if (error) {
         console.error("Erro ao cadastrar produtos:", error);
@@ -178,13 +181,55 @@ async function cadastrarNovoProduto() {
         return;
     }
 
-    alert("Produto cadastrado com sucesso!");
+    const produtoCriado = data;
 
+    //upload da foto, se houver
+    const arquivoFoto = novoFoto.files[0];
+    const blobFoto = fotoRecortada 
+        ? fotoRecortada
+        : arquivoFoto 
+            ? await converterParaJpeg(arquivoFoto)
+            : null;
+
+    if (blobFoto) {
+        const caminho = `produtos/${produtoCriado.id}.jpg`;
+
+        const { error: uploadError } = await supabase.storage
+        .from("produtos-fotos")
+        .upload(caminho, blobFoto, { upsert: true, contentType: "image/jpeg" });
+
+        if(uploadError) {
+            console.error("Erro no upload da foto:", uploadError);
+            alert("Produto cadastrado, mas a foto não foi enviada.");
+        } else {
+            const { error: updateError} = await supabase
+            .from("produtos")
+            .update({ foto_path: caminho })
+            .eq("id", produtoCriado.id);
+
+            if(updateError) {
+                console.error("Erro ao salvar foto_path:", updateError);
+            }
+        }
+    }
+
+    alert("Produto cadastrado com sucesso!");
     
     limparFormularioNovoProduto();
     novoCodigo.focus();
 
     await carregarProdutos();
+}
+
+// Função para gerar a URL para a foto
+function obterUrlPublicaFoto(fotoPath) {
+    if (!fotoPath) return "";
+    
+    const { data } = supabase.storage
+        .from("produtos-fotos")
+        .getPublicUrl(fotoPath);
+    
+    return data.publicUrl;
 }
 
 // Função para validar os campos obrigatórios do novo produto e de edição
@@ -387,7 +432,7 @@ async function abrirModal(produto) {
         statusEstoque.textContent = "Sem estoque";
         statusEstoque.className = "status-estoque esgotado";
     }
-    modalFoto.src = produto.foto_path || "";
+    modalFoto.src = obterUrlPublicaFoto(produto.foto_path);
     modalFoto.alt = produto.produto;
 
     const informacoes = [
@@ -868,12 +913,12 @@ botaoAplicarRecorte.addEventListener("click", async () => {
     }
 
     fotoRecortada = imagemGerada;
+    modalEditorFoto.close();
 
+    // atualizar o preview no modal de cadastro
     const urlPreview = URL.createObjectURL(fotoRecortada);
-
-    fotoPreviewRecorte.src = urlPreview;
-
-    modalPreviewRecorte.showModal();
+    novoFotoPreview.src = urlPreview;
+    novoFotoPreview.hidden = false;
 });
 
 // Fechar o modal de pré-visualização ao clicar no botão
@@ -887,49 +932,60 @@ botaoConfirmarRecorte.addEventListener("click", () => {
     modalPreviewRecorte.close();
 });
 
-// Atualizar a pré-visualização da foto ao selecionar um arquivo
+// Abrir o modal de edição de foto
 novoFoto.addEventListener("change", () => {
     const arquivoFoto = novoFoto.files[0];
+
         if (arquivoFoto && !arquivoFoto.type.startsWith("image/")) {
             alert("Selecione um arquivo de imagem válido.");
             novoFoto.value = "";
-            previewFoto.src = "";
-            previewFotoContainer.hidden = true;
             return;
-    }
+        }
 
-    if (arquivoFoto) {
-        const urlImagem = URL.createObjectURL(arquivoFoto);
+        if (arquivoFoto) {
+            modalEditorFoto.showModal();
 
-        imagemRecorte.onload = () => {
-            editorFoto.hidden = false;
+            const urlImagem = URL.createObjectURL(arquivoFoto);
+            
+            imagemRecorte.onload = () => {
 
-            const larguraArea = areaRecorte.clientWidth;
-            const alturaArea = areaRecorte.clientHeight;
+                const larguraArea = areaRecorte.clientWidth;
+                const alturaArea = areaRecorte.clientHeight;
 
-            escalaBase = Math.max(
-                larguraArea / imagemRecorte.naturalWidth,
-                alturaArea / imagemRecorte.naturalHeight
-            );
+                escalaBase = Math.max(
+                    larguraArea / imagemRecorte.naturalWidth,
+                    alturaArea / imagemRecorte.naturalHeight
+                );
 
-            larguraImagemBase = imagemRecorte.naturalWidth * escalaBase;
-            alturaImagemBase = imagemRecorte.naturalHeight * escalaBase;
+                larguraImagemBase = imagemRecorte.naturalWidth * escalaBase;
+                alturaImagemBase = imagemRecorte.naturalHeight * escalaBase;
 
-            posicaoX = (larguraArea - larguraImagemBase) / 2;
-            posicaoY = (alturaArea - alturaImagemBase) / 2;
+                posicaoX = (larguraArea - larguraImagemBase) / 2;
+                posicaoY = (alturaArea - alturaImagemBase) / 2;
 
-            imagemRecorte.style.width = `${larguraImagemBase}px`;
-            imagemRecorte.style.height = `${alturaImagemBase}px`;
-            imagemRecorte.style.left = `${posicaoX}px`;
-            imagemRecorte.style.top = `${posicaoY}px`;
+                imagemRecorte.style.width = `${larguraImagemBase}px`;
+                imagemRecorte.style.height = `${alturaImagemBase}px`;
+                imagemRecorte.style.left = `${posicaoX}px`;
+                imagemRecorte.style.top = `${posicaoY}px`;
 
-            zoomFoto.value = 1;
-        };
+                zoomFoto.value = 1;
+            };
 
-        imagemRecorte.src = urlImagem;
-    } else {
-        imagemRecorte.src = "";
-        editorFoto.hidden = true;
+            imagemRecorte.src = urlImagem;
+        }
+});
+
+// Fechar o modal de edição de foto clicando no botão
+const botaoCancelarEditorFoto = document.getElementById("cancelar-editor-foto");
+
+botaoCancelarEditorFoto.addEventListener("click", () => {
+    modalEditorFoto.close();
+});
+
+// Fechar o modal de edição de foto clicando fora do modal
+modalEditorFoto.addEventListener("click", (evento) => {
+    if (evento.target === modalEditorFoto) {
+        modalEditorFoto.close();
     }
 });
 
@@ -1098,6 +1154,22 @@ function gerarImagemRecortada() {
     });
 }
 
+// Função para converter uma imagem (PNG/WebP) em JPEG
+async function converterParaJpeg(blob) {
+    const bitmap = await createImageBitmap(blob);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0);
+
+    return new Promise(resolve => {
+        canvas.toBlob(resolve, "image/jpeg", 0.90);
+    });
+}
+
 // Criar os cards
 function exibirProdutos() {
     listaProdutos.innerHTML = "";
@@ -1124,7 +1196,7 @@ function exibirProdutos() {
     });
 
     const produtosOrdenados = produtosFiltrados;
-    
+
     produtosOrdenados.forEach(produto => {
         const card = document.createElement("div");
 
@@ -1135,7 +1207,7 @@ function exibirProdutos() {
         });
 
         card.innerHTML = `
-            <img src="${produto.foto_path || ""}" alt="${produto.produto}">
+            <img src="${obterUrlPublicaFoto(produto.foto_path)}" alt="${produto.produto}">
 
             <div class="card-info">
                 <h3>${produto.produto}</h3>

@@ -146,44 +146,7 @@
                         id="novo-foto"
                         accept="image/jpeg,image/png,image/webp"
                     >
-
-                    <div id="editor-foto" hidden>
-                        <div id="area-recorte">
-                            <img id="imagem-recorte" alt="Imagem para recorte">
-                        </div>
-
-                        <label for="zoom-foto">Ajustar zoom</label>
-                        <input
-                            type="range"
-                            id="zoom-foto"
-                            min="1"
-                            max="3"
-                            step="0.01"
-                            value="1"
-                        >
-
-                        <label for="rotacao-foto">Ajustar inclinação</label>
-                        <input
-                            type="range"
-                            id="rotacao-foto"
-                            min="-15"
-                            max="15"
-                            step="0.5"
-                            value="0"
-                        >
-                        <span id="valor-rotacao">0°</span>
-
-                        <button id="girar-90" type="button">
-                            Girar 90°
-                        </button>
-
-                        <button id="aplicar-recorte" type="button">
-                            Aplicar recorte
-                        </button>
-
-                        <p>Arraste a imagem para ajustar o enquadramento.</p>
-                    </div>
-
+                    <img id="novo-foto-preview" class="foto-preview" src="" alt="Pré-visualização da foto" hidden>
                     <div class="modal-acoes">
                         <button id="fechar-novo-produto" type="button">
                             Cancelar
@@ -328,6 +291,31 @@
                     <div class="modal-acoes">
                         <button id="fechar-editar-produto" type="button">Cancelar</button>
                         <button id="salvar-editar-produto" type="button">Salvar alterações</button>
+                    </div>
+                </div>
+            </dialog>
+            <dialog id="modal-editor-foto">
+                <div class="modal-conteudo">
+                    <h2>Ajustar foto</h2>
+
+                    <div id="editor-foto">
+                        <div id="area-recorte">
+                            <img id="imagem-recorte" alt="Imagem para recorte">
+                        </div>
+
+                        <label for="zoom-foto">Ajustar zoom</label>
+                        <input type="range" id="zoom-foto" min="1" max="3" step="0.01" value="1">
+
+                        <label for="rotacao-foto">Ajustar inclinação</label>
+                        <input type="range" id="rotacao-foto" min="-15" max="15" step="0.5" value="0">
+                        <span id="valor-rotacao">0°</span>
+
+                        <button id="girar-90" type="button">Girar 90°</button>
+                    </div>
+
+                    <div class="modal-acoes">
+                        <button id="cancelar-editor-foto" type="button">Cancelar</button>
+                        <button id="aplicar-recorte" type="button">Aplicar recorte</button>
                     </div>
                 </div>
             </dialog>

@@ -488,3 +488,10 @@ main {
     color: #666;
     padding: 1rem;
 }
+
+.foto-preview {
+    width: 200px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 8px;
+}
