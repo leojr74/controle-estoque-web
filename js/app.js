@@ -375,9 +375,10 @@ function atualizarFiltros() {
 }
 
 // Abrir o modal com os dados do produto selecionado
-function abrirModal(produto) {
+async function abrirModal(produto) {
     produtoSelecionado = produto;
     modalNome.textContent = produto.produto;
+
     // Atualizar situação do estoque
     if (produto.quantidade > 0) {
         statusEstoque.textContent = "Em estoque";
@@ -427,7 +428,7 @@ function abrirModal(produto) {
     });
 
     // Atualizar o histórico do produto
-    exibirHistorico(produto);
+    await exibirHistorico(produto);
 
     // Abrir a janela modal
     modalProduto.showModal();
@@ -520,80 +521,63 @@ async function salvarEditarProduto() {
 }
 
 // Exibir as três últimas movimentações do produto
-function exibirHistorico(produto) {
+async function exibirHistorico(produto) {
+    historicoMovimentacoes.textContent = "Carregando...";
 
-    // Filtrar movimentações do produto selecionado
-    const historicoProduto = movimentacoes.filter(movimentacao =>
-        movimentacao.idProduto === produto.id
-    );
+    const { data, error } = await supabase
+        .from("movimentacoes_estoque")
+        .select("tipo, quantidade, saldo_anterior, saldo_posterior, observacao, criado_em")
+        .eq("produto_id", produto.id)
+        .order("criado_em", { ascending: false })
+        .limit(3);
 
-    // Ordenar da mais recente para a mais antiga
-    historicoProduto.sort((a, b) =>
-        new Date(b.data) - new Date(a.data)
-    );
-
-    // Selecionar apenas as três últimas
-    const ultimasMovimentacoes = historicoProduto.slice(0, 3);
+    if (error) {
+        console.error("Erro ao carregar histórico:", error);
+        historicoMovimentacoes.textContent = "Não foi possível carregar o histórico.";
+        return;
+    }
 
     // Limpar o histórico anterior
     historicoMovimentacoes.innerHTML = "";
 
-    // Verificar se existem movimentações
-    if (ultimasMovimentacoes.length === 0) {
-        historicoMovimentacoes.textContent =
-            "Nenhuma movimentação registrada.";
-        return;
+    if(data.length === 0) {
+        historicoMovimentacoes.textContent = "Nenhuma movimentação registrada.";
+        return
     }
 
-    // Criar um cartão para cada movimentação
-    ultimasMovimentacoes.forEach(movimentacao => {
-
+    data.forEach(movimentacao => {
         const item = document.createElement("div");
         item.classList.add("item-historico");
-        item.classList.add(movimentacao.tipo);
+        item.classList.add(movimentacao.tipo.toLowerCase());
 
-        // Data e hora
-        const data = document.createElement("div");
-        data.classList.add("data-historico");
+        const dataEl = document.createElement("div");
+        dataEl.classList.add("data-historico");
+        dataEl.textContent = new Date(movimentacao.criado_em).toLocaleDateString("pt-BR");
 
-        data.textContent = new Date(movimentacao.data)
-            .toLocaleString("pt-BR");
+        const tipoEl = document.createElement("div");
+        tipoEl.classList.add("tipo-historico");
+        const sinal = movimentacao.tipo === "ENTRADA" ? "+" : "-";
+        tipoEl.textContent = `${movimentacao.tipo} ${sinal}${movimentacao.quantidade}`;
 
-        // Tipo de movimentação
-        const tipo = document.createElement("div");
-        tipo.classList.add("tipo-historico");
-
-        const sinal = movimentacao.tipo === "entrada" ? "+" : "-";
-
-        tipo.textContent =
-            `${movimentacao.tipo.toUpperCase()} ${sinal}${movimentacao.quantidade}`;
-
-        // Detalhes do saldo
-        const detalhes = document.createElement("div");
-        detalhes.classList.add("detalhes-historico");
-
-        detalhes.textContent =
-            `Saldo anterior: ${movimentacao.saldoAnterior} | ` +
-            `Saldo atual: ${movimentacao.saldoPosterior}`;
-
-        // Observação
-        item.appendChild(data);
-        item.appendChild(tipo);
-        item.appendChild(detalhes);
+        const detalhesEl = document.createElement("div");
+        detalhesEl.classList.add("-detalhes-historico");
+        detalhesEl.textContent =
+            `Saldo anterior: ${movimentacao.saldo_anterior} | ` +
+            `Saldo atual: ${movimentacao.saldo_posterior}`;
+        
+        item.appendChild(dataEl);
+        item.appendChild(tipoEl);
+        item.appendChild(detalhesEl);
 
         if (movimentacao.observacao) {
-
-            const observacao = document.createElement("div");
-            observacao.classList.add("observacao-historico");
-
-            observacao.textContent =
-                `Observação: ${movimentacao.observacao}`;
-
-            item.appendChild(observacao);
+            const obsEl = document.createElement("div");
+            obsEl.classList.add("observacao-historico");
+            obsEl.textContent = `Observação: ${movimentacao.observacao}`;
+            item.appendChild(obsEl);
         }
-
+        
         historicoMovimentacoes.appendChild(item);
-    });
+    })
 }
 
 // Abrir o modal de novo produto ao clicar no botão
@@ -1007,12 +991,18 @@ filtroCor.addEventListener("change", () => {
 
 // Filtrar produtos ao alterar a ordenação selecionada
 ordenacaoPreco.addEventListener("change", () => {
-    exibirProdutos();
+    carregarProdutos({
+        apenasEmEstoque: somenteEmEstoque.checked,
+        ordenacao: ordenacaoPreco.value || null
+    });
 });
 
 // Filtrar produtos ao alterar a opção de somente em estoque
 somenteEmEstoque.addEventListener("change", () => {
-    exibirProdutos();
+    carregarProdutos({
+        apenasEmEstoque: somenteEmEstoque.checked,
+        ordenacao: ordenacaoPreco.value || null
+    });
 });
 
 // Função para calcular a escala necessária para que a imagem rotacionada caiba na área de recorte
@@ -1118,8 +1108,6 @@ function exibirProdutos() {
     const corSelecionada = filtroCor.value;
 
     const produtosFiltrados = produtos.filter(produto => {
-        const correspondeEstoque =
-            !somenteEmEstoque.checked || produto.quantidade > 0;
         const correspondeTipo =
             tipoSelecionado === "" || produto.produto === tipoSelecionado;
 
@@ -1132,17 +1120,11 @@ function exibirProdutos() {
         const correspondeCor =
         corSelecionada === "" || produto.cor === corSelecionada;
 
-        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor && correspondeEstoque;
+        return correspondeTipo && correspondeMarca && correspondeTamanho && correspondeCor;
     });
 
-    const produtosOrdenados = [...produtosFiltrados];
-
-    if (ordenacaoPreco.value === "menor") {
-        produtosOrdenados.sort((a, b) => a.preco_venda - b.preco_venda);
-    } else if (ordenacaoPreco.value === "maior") {
-        produtosOrdenados.sort((a, b) => b.preco_venda - a.preco_venda);
-    }
-
+    const produtosOrdenados = produtosFiltrados;
+    
     produtosOrdenados.forEach(produto => {
         const card = document.createElement("div");
 
@@ -1183,12 +1165,24 @@ function exibirMensagemLista(texto) {
     listaProdutos.appendChild(p);
 }
 
-// TESTE: leitura da planilha Excel
+// Carregar produtos armazenados no Supabase
 
-async function carregarProdutos() {
-    const { data, error } = await supabase
+async function carregarProdutos({ apenasEmEstoque = false, ordenacao = null } = {}) {
+    let query = supabase
         .from("produtos")
         .select("*");
+
+    if (apenasEmEstoque) {
+        query = query.gt("quantidade", 0);
+    }
+
+    if (ordenacao === "menor") {
+        query = query.order("preco_venda", { ascending: true });
+    } else if (ordenacao === "maior") {
+        query = query.order("preco_venda", { ascending: false});
+    }
+
+    const { data, error } = await query;
 
     if (error) {
         console.error("Erro ao carregar produtos:", error);
