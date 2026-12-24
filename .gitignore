@@ -1,5 +1,7 @@
 fotos/
 .vscode/
 node_modules/
+scripts/
 .env
 estoque.xlsx
+fotos1
