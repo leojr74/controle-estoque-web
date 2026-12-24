@@ -2,8 +2,6 @@ import { supabase } from "./supabase.js";
 
 let produtos = [];
 
-let movimentacoes = [];
-
 let produtoSelecionado = null;
 
 // Elemento de filtros
@@ -39,6 +37,7 @@ const areaRecorte = document.getElementById("area-recorte");
 const imagemRecorte = document.getElementById("imagem-recorte");
 const zoomFoto = document.getElementById("zoom-foto");
 const novoFotoPreview = document.getElementById("novo-foto-preview");
+const botaoCancelarEditorFoto = document.getElementById("cancelar-editor-foto");
 let escalaBase = 1;
 let larguraImagemBase = 0;
 let alturaImagemBase = 0;
@@ -65,6 +64,7 @@ const botaoGirar90 = document.getElementById("girar-90");
 let rotacaoTotal = 0;
 const botaoAplicarRecorte = document.getElementById("aplicar-recorte");
 let fotoRecortada = null;
+let contextoEditor = "cadastro";
 const modalPreviewRecorte = document.getElementById("modal-preview-recorte");
 const fotoPreviewRecorte = document.getElementById("foto-preview-recorte");
 const botaoRefazerRecorte = document.getElementById("refazer-recorte");
@@ -91,6 +91,8 @@ const editarTamanho = document.getElementById("editar-tamanho");
 const editarCor = document.getElementById("editar-cor");
 const editarPrecoCusto = document.getElementById("editar-preco-custo");
 const editarPrecoVenda = document.getElementById("editar-preco-venda");
+const editarFoto = document.getElementById("editar-foto");
+const editarFotoPreview = document.getElementById("editar-foto-preview");
 
 // Elementos da movimentação de estoque
 const tipoMovimentacao = document.getElementById("tipo-movimentacao");
@@ -229,7 +231,7 @@ function obterUrlPublicaFoto(fotoPath) {
         .from("produtos-fotos")
         .getPublicUrl(fotoPath);
     
-    return data.publicUrl;
+    return `${data.publicUrl}?v=${Date.now()}`;
 }
 
 // Função para validar os campos obrigatórios do novo produto e de edição
@@ -269,6 +271,10 @@ function abrirModalEditarProduto(produto) {
         style: "currency",
         currency: "BRL"
     });
+
+    const urlAtual = obterUrlPublicaFoto(produto.foto_path);
+    editarFotoPreview.src = urlAtual;
+    editarFotoPreview.hidden = !urlAtual;
 
     modalEditarProduto.showModal();
 }
@@ -548,6 +554,22 @@ async function salvarEditarProduto() {
         preco_venda: converterParaCentavos(editarPrecoVenda.value)
     };
 
+    if (fotoRecortada) {
+        const caminho = `produtos/${produtoSelecionado.id}.jpg`;
+
+        const { error: uploadError } = await supabase.storage
+            .from("produtos-fotos")
+            .upload(caminho, fotoRecortada, { upsert: true, contentType: "image/jpeg" });
+
+        if (uploadError) {
+            console.error("Erro no upload da foto:", uploadError);
+            alert("Não foi possível enviar a nova foto. Tente novamente.");
+            return;
+        }
+
+        alteracoes.foto_path = caminho;
+    }
+
     const { error } = await supabase
         .from("produtos")
         .update(alteracoes)
@@ -559,6 +581,7 @@ async function salvarEditarProduto() {
         return;
     }
 
+    fotoRecortada = null;
     alert("Produto atualizado com sucesso!");
     modalEditarProduto.close();
     await carregarProdutos();
@@ -625,145 +648,7 @@ async function exibirHistorico(produto) {
     })
 }
 
-// Abrir o modal de novo produto ao clicar no botão
-botaoAdicionarProduto.addEventListener("click", () => {
-    modalNovoProduto.showModal();
-});
-
-// Fechar o modal de novo produto ao clicar no botão
-botaoFecharNovoProduto.addEventListener("click", () => {
-    modalNovoProduto.close();
-});
-
-// Fechar o modal de novo produto ao clicar fora da janela
-modalNovoProduto.addEventListener("click", (evento) => {
-    if (evento.target === modalNovoProduto) {
-        modalNovoProduto.close();
-    }
-});
-
-// Abrir o modal de edição de produto ao clicar o botão
-botaoAbrirEditarProduto.addEventListener("click", () => {
-    abrirModalEditarProduto(produtoSelecionado);
-});
-
-// Salva a edição do produto
-botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
-
-// Fechar o modal de edição de produto ao clicar no botão
-botaoFecharEditarProduto.addEventListener("click", () => {
-    modalEditarProduto.close();
-});
-
-// Fechar o modal de edição de produto ao clicar fora da janela
-botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
-
-modalEditarProduto.addEventListener("click", (evento) => {
-    if (evento.target === modalEditarProduto) {
-        modalEditarProduto.close();
-    }
-});
-
-// Atualizar o zoom da foto ao mover o controle deslizante
-zoomFoto.addEventListener("input", () => {
-    const centroX = posicaoX + imagemRecorte.offsetWidth / 2;
-    const centroY = posicaoY + imagemRecorte.offsetHeight / 2;
-
-    zoomAtual = Number(zoomFoto.value);
-
-    atualizarImagemRecorte(false);
-
-    posicaoX = centroX - imagemRecorte.offsetWidth / 2;
-    posicaoY = centroY - imagemRecorte.offsetHeight / 2;
-
-    limitarPosicaoImagem();
-});
-
-// Girar a foto em 90 graus ao clicar no botão
-botaoGirar90.addEventListener("click", () => {
-    rotacaoTotal += 90;
-
-    if (rotacaoTotal >= 360) {
-        rotacaoTotal -= 360;
-    }
-
-    atualizarImagemRecorte();
-});
-
-// Atualizar o zoom da foto ao usar a roda do mouse
-areaRecorte.addEventListener("wheel", (evento) => {
-    evento.preventDefault();
-
-    let novoZoom = zoomAtual;
-
-    if (evento.deltaY < 0) {
-        novoZoom += 0.1;
-    } else {
-        novoZoom -= 0.1;
-    }
-
-    novoZoom = Math.max(1, Math.min(3, novoZoom));
-
-    zoomAtual = Number(novoZoom.toFixed(2));
-    zoomFoto.value = zoomAtual;
-
-    atualizarImagemRecorte(false);
-}, { passive: false });
-
-
-// Calcula a distância entre dois ponteiros
-function calcularDistanciaPonteiros() {
-    const ponteiros = [...ponteirosAtivos.values()];
-
-    const diferencaX = ponteiros[0].x - ponteiros[1].x;
-    const diferencaY = ponteiros[0].y - ponteiros[1].y;
-
-    return Math.sqrt(
-        diferencaX ** 2 + diferencaY ** 2
-    );
-}
-
-// Registrar quando um dedo ou ponteiro toca a área
-areaRecorte.addEventListener("pointerdown", (evento) => {
-    ponteirosAtivos.set(evento.pointerId, {
-        x: evento.clientX,
-        y: evento.clientY
-    });
-
-    areaRecorte.setPointerCapture(evento.pointerId);
-
-    if (ponteirosAtivos.size === 1) {
-        arrastandoFoto = true;
-
-        inicioArrasteX = evento.clientX - posicaoX;
-        inicioArrasteY = evento.clientY - posicaoY;
-    }
-
-    if (ponteirosAtivos.size === 2) {
-        arrastandoFoto = false;
-
-        // Registrar distância e zoom iniciais
-        distanciaInicialPinch = calcularDistanciaPonteiros();
-        zoomInicialPinch = zoomAtual;
-
-        // Registrar ângulo e rotação iniciais
-        anguloInicialPinch = calcularAnguloPonteiros();
-        rotacaoInicialPinch = rotacaoTotal + Number(rotacaoFoto.value);
-
-        // Registrar ponto médio inicial dos dedos
-        const pontoMedio = calcularPontoMedioPonteiros();
-        const limitesArea = areaRecorte.getBoundingClientRect();
-
-        pontoInicialPinchX = pontoMedio.x - limitesArea.left;
-        pontoInicialPinchY = pontoMedio.y - limitesArea.top;
-
-        // Registrar centro inicial da imagem
-        centroInicialImagemX = posicaoX + imagemRecorte.offsetWidth / 2;
-        centroInicialImagemY = posicaoY + imagemRecorte.offsetHeight / 2;
-    }
-});
-
-// Calcula o ângulo formado pela linha entre os dois dedos
+// Calcular o ângulo formado pela linha entre os dois dedos
 function calcularAnguloPonteiros() {
     const ponteiros = [...ponteirosAtivos.values()];
 
@@ -773,7 +658,7 @@ function calcularAnguloPonteiros() {
     return Math.atan2(diferencaY, diferencaX);
 }
 
-// Calcula o ponto médio entre os dois dedos
+// Função para calcular o ponto médio entre os dois dedos
 function calcularPontoMedioPonteiros() {
     const ponteiros = [...ponteirosAtivos.values()];
 
@@ -783,285 +668,35 @@ function calcularPontoMedioPonteiros() {
     };
 }
 
-// Acompanhar o movimento dos dedos
-areaRecorte.addEventListener("pointermove", (evento) => {
-    if (!ponteirosAtivos.has(evento.pointerId)) {
-        return;
-    }
-
-    ponteirosAtivos.set(evento.pointerId, {
-        x: evento.clientX,
-        y: evento.clientY
-    });
-
-    if (ponteirosAtivos.size === 1 && arrastandoFoto) {
-        posicaoX = evento.clientX - inicioArrasteX;
-        posicaoY = evento.clientY - inicioArrasteY;
-
-        limitarPosicaoImagem();
-    }
-    
-    if (ponteirosAtivos.size === 2) {
-        // 1. Calcular o novo zoom
-        const distanciaAtual = calcularDistanciaPonteiros();
-
-        const proporcao = distanciaAtual / distanciaInicialPinch;
-
-        let novoZoom = zoomInicialPinch * proporcao;
-
-        novoZoom = Math.max(1, Math.min(3, novoZoom));
-
-        zoomAtual = Number(novoZoom.toFixed(2));
-        zoomFoto.value = zoomAtual;
-
-        // 2. Calcular a rotação
-        const anguloAtual = calcularAnguloPonteiros();
-
-        let diferencaAngulo = anguloAtual - anguloInicialPinch;
-
-        // Evitar saltos ao atravessar o limite de -180° e 180°
-        if (diferencaAngulo > Math.PI) {
-            diferencaAngulo -= 2 * Math.PI;
-        } else if (diferencaAngulo < -Math.PI) {
-            diferencaAngulo += 2 * Math.PI;
-        }
-
-        const diferencaGraus = diferencaAngulo * 180 / Math.PI;
-
-        const inclinacao = Number(rotacaoFoto.value);
-
-        rotacaoTotal =
-            rotacaoInicialPinch + diferencaGraus - inclinacao;
-
-        // 3. Calcular o novo ponto médio entre os dedos
-        const pontoMedio = calcularPontoMedioPonteiros();
-        const limitesArea = areaRecorte.getBoundingClientRect();
-
-        const pontoAtualX = pontoMedio.x - limitesArea.left;
-        const pontoAtualY = pontoMedio.y - limitesArea.top;
-
-        // 4. Calcular a posição da imagem em relação ao ponto inicial
-        const vetorX = centroInicialImagemX - pontoInicialPinchX;
-        const vetorY = centroInicialImagemY - pontoInicialPinchY;
-
-        const escala = zoomAtual / zoomInicialPinch;
-
-        const cos = Math.cos(diferencaAngulo);
-        const sin = Math.sin(diferencaAngulo);
-
-        const novoCentroX =
-            pontoAtualX + escala * (vetorX * cos - vetorY * sin);
-
-        const novoCentroY =
-            pontoAtualY + escala * (vetorX * sin + vetorY * cos);
-
-        // 5. Atualizar tamanho e rotação sem centralizar
-        atualizarImagemRecorte(false);
-
-        // 6. Posicionar a imagem usando o novo centro calculado
-        posicaoX = novoCentroX - imagemRecorte.offsetWidth / 2;
-        posicaoY = novoCentroY - imagemRecorte.offsetHeight / 2;
-
-        limitarPosicaoImagem();
-    }
-
-});
-
-// Registrar quando um dedo deixa a área
-function finalizarPonteiro(evento) {
-    ponteirosAtivos.delete(evento.pointerId);
-
-    if (ponteirosAtivos.size === 1) {
-        const ponteiro = [...ponteirosAtivos.values()][0];
-
-        arrastandoFoto = true;
-
-        inicioArrasteX = ponteiro.x - posicaoX;
-        inicioArrasteY = ponteiro.y - posicaoY;
-    } else {
-        arrastandoFoto = false;
-    }
-}
-
-areaRecorte.addEventListener("pointerup", finalizarPonteiro);
-areaRecorte.addEventListener("pointercancel", finalizarPonteiro);
-
-
-// Atualizar a rotação da foto ao mover o controle deslizante
-rotacaoFoto.addEventListener("input", () => {
-    const centroX = posicaoX + imagemRecorte.offsetWidth / 2;
-    const centroY = posicaoY + imagemRecorte.offsetHeight / 2;
-
-    const angulo = Number(rotacaoFoto.value);
-    valorRotacao.textContent = `${angulo}°`;
-
-    atualizarImagemRecorte(false);
-
-    posicaoX = centroX - imagemRecorte.offsetWidth / 2;
-    posicaoY = centroY - imagemRecorte.offsetHeight / 2;
-
-    limitarPosicaoImagem();
-});
-
-// Aplicar o recorte da imagem ao clicar no botão
-botaoAplicarRecorte.addEventListener("click", async () => {
-    const imagemGerada = await gerarImagemRecortada();
-
-    if (!imagemGerada) {
-        alert("Não foi possível gerar o recorte da imagem.");
-        return;
-    }
-
-    fotoRecortada = imagemGerada;
-    modalEditorFoto.close();
-
-    // atualizar o preview no modal de cadastro
-    const urlPreview = URL.createObjectURL(fotoRecortada);
-    novoFotoPreview.src = urlPreview;
-    novoFotoPreview.hidden = false;
-});
-
-// Fechar o modal de pré-visualização ao clicar no botão
-botaoRefazerRecorte.addEventListener("click", () => {
-    fotoRecortada = null;
-    modalPreviewRecorte.close();
-});
-
-// Confirmar o recorte da imagem ao clicar no botão
-botaoConfirmarRecorte.addEventListener("click", () => {
-    modalPreviewRecorte.close();
-});
-
-// Abrir o modal de edição de foto
-novoFoto.addEventListener("change", () => {
-    const arquivoFoto = novoFoto.files[0];
-
-        if (arquivoFoto && !arquivoFoto.type.startsWith("image/")) {
-            alert("Selecione um arquivo de imagem válido.");
-            novoFoto.value = "";
-            return;
-        }
-
-        if (arquivoFoto) {
-            modalEditorFoto.showModal();
-
-            const urlImagem = URL.createObjectURL(arquivoFoto);
-            
-            imagemRecorte.onload = () => {
-
-                const larguraArea = areaRecorte.clientWidth;
-                const alturaArea = areaRecorte.clientHeight;
-
-                escalaBase = Math.max(
-                    larguraArea / imagemRecorte.naturalWidth,
-                    alturaArea / imagemRecorte.naturalHeight
-                );
-
-                larguraImagemBase = imagemRecorte.naturalWidth * escalaBase;
-                alturaImagemBase = imagemRecorte.naturalHeight * escalaBase;
-
-                posicaoX = (larguraArea - larguraImagemBase) / 2;
-                posicaoY = (alturaArea - alturaImagemBase) / 2;
-
-                imagemRecorte.style.width = `${larguraImagemBase}px`;
-                imagemRecorte.style.height = `${alturaImagemBase}px`;
-                imagemRecorte.style.left = `${posicaoX}px`;
-                imagemRecorte.style.top = `${posicaoY}px`;
-
-                zoomFoto.value = 1;
-            };
-
-            imagemRecorte.src = urlImagem;
-        }
-});
-
-// Fechar o modal de edição de foto clicando no botão
-const botaoCancelarEditorFoto = document.getElementById("cancelar-editor-foto");
-
-botaoCancelarEditorFoto.addEventListener("click", () => {
-    modalEditorFoto.close();
-});
-
-// Fechar o modal de edição de foto clicando fora do modal
-modalEditorFoto.addEventListener("click", (evento) => {
-    if (evento.target === modalEditorFoto) {
-        modalEditorFoto.close();
-    }
-});
-
-// Salvar o novo produto ao clicar no botão
-botaoSalvarNovoProduto.addEventListener("click", () => {
-    cadastrarNovoProduto();
-});
-
-// Fechar o modal de produto ao clicar no botão
-botaoFecharModal.addEventListener("click", () => {
-    modalProduto.close();
-});
-
-// Fechar o modal de produto ao clicar fora da janela
-modalProduto.addEventListener("click", (evento) => {
-    if (evento.target === modalProduto) {
-        modalProduto.close();
-    }
-});
-
-// Limpar o formulário de novo produto ao fechar o modal
-modalNovoProduto.addEventListener("close", () => {
-    limparFormularioNovoProduto();
-});
-
-// Registrar movimentação ao clicar no botão
-botaoRegistrarMovimentacao.addEventListener("click", () => {
-
-    if (produtoSelecionado !== null) {
-        registrarMovimentacao(produtoSelecionado);
-    }
-
-});
-
-// Filtrar produtos ao alterar o tipo selecionado
-filtroProduto.addEventListener("change", () => {
-    atualizarFiltros();
-    exibirProdutos();
-});
-
-
-// Filtrar produtos ao alterar a marca selecionada
-filtroMarca.addEventListener("change", () => {
-    atualizarFiltros();
-    exibirProdutos();
-});
-
-// Filtrar produtos ao alterar o tamanho selecionado
-filtroTamanho.addEventListener("change", () => {
-    atualizarFiltros();
-    exibirProdutos();
-});
-
-// Filtrar produtos ao alterar a cor selecionada
-filtroCor.addEventListener("change", () => {
-    atualizarFiltros();
-    exibirProdutos();
-});
-
-// Filtrar produtos ao alterar a ordenação selecionada
-ordenacaoPreco.addEventListener("change", () => {
-    carregarProdutos({
-        apenasEmEstoque: somenteEmEstoque.checked,
-        ordenacao: ordenacaoPreco.value || null
-    });
-});
-
-// Filtrar produtos ao alterar a opção de somente em estoque
-somenteEmEstoque.addEventListener("change", () => {
-    carregarProdutos({
-        apenasEmEstoque: somenteEmEstoque.checked,
-        ordenacao: ordenacaoPreco.value || null
-    });
-});
-
-// Função para calcular a escala necessária para que a imagem rotacionada caiba na área de recorte
+// Calcular a escala necessária para preencher a área de recorte, centralizar a imagem e resetar os controles de zoom e rotação
+imagemRecorte.onload = () => {
+    const larguraArea = areaRecorte.clientWidth;
+    const alturaArea = areaRecorte.clientHeight;
+
+    escalaBase = Math.max(
+        larguraArea / imagemRecorte.naturalWidth,
+        alturaArea / imagemRecorte.naturalHeight
+    );
+
+    larguraImagemBase = imagemRecorte.naturalWidth * escalaBase;
+    alturaImagemBase = imagemRecorte.naturalHeight * escalaBase;
+
+    posicaoX = (larguraArea - larguraImagemBase) / 2;
+    posicaoY = (alturaArea - alturaImagemBase) / 2;
+
+    imagemRecorte.style.width = `${larguraImagemBase}px`;
+    imagemRecorte.style.height = `${alturaImagemBase}px`;
+    imagemRecorte.style.left = `${posicaoX}px`;
+    imagemRecorte.style.top = `${posicaoY}px`;
+
+    zoomFoto.value = 1;
+    zoomAtual = 1;
+    rotacaoFoto.value = 0;
+    valorRotacao.textContent = "0°";
+    rotacaoTotal = 0;
+};
+
+// Calcular a escala necessária para que a imagem rotacionada caiba na área de recorte
 function calcularEscalaRotacao(angulo) {
     const radianos = Math.abs(angulo) * Math.PI / 180;
 
@@ -1154,7 +789,7 @@ function gerarImagemRecortada() {
     });
 }
 
-// Função para converter uma imagem (PNG/WebP) em JPEG
+// Converter uma imagem (PNG/WebP) em JPEG
 async function converterParaJpeg(blob) {
     const bitmap = await createImageBitmap(blob);
 
@@ -1169,6 +804,417 @@ async function converterParaJpeg(blob) {
         canvas.toBlob(resolve, "image/jpeg", 0.90);
     });
 }
+
+// Calcular a distância entre dois ponteiros
+function calcularDistanciaPonteiros() {
+    const ponteiros = [...ponteirosAtivos.values()];
+
+    const diferencaX = ponteiros[0].x - ponteiros[1].x;
+    const diferencaY = ponteiros[0].y - ponteiros[1].y;
+
+    return Math.sqrt(
+        diferencaX ** 2 + diferencaY ** 2
+    );
+}
+
+// Registrar quando um dedo deixa a área
+function finalizarPonteiro(evento) {
+    ponteirosAtivos.delete(evento.pointerId);
+
+    if (ponteirosAtivos.size === 1) {
+        const ponteiro = [...ponteirosAtivos.values()][0];
+
+        arrastandoFoto = true;
+
+        inicioArrasteX = ponteiro.x - posicaoX;
+        inicioArrasteY = ponteiro.y - posicaoY;
+    } else {
+        arrastandoFoto = false;
+    }
+}
+
+areaRecorte.addEventListener("pointerup", finalizarPonteiro);
+areaRecorte.addEventListener("pointercancel", finalizarPonteiro);
+
+// Abrir o modal de novo produto ao clicar no botão
+botaoAdicionarProduto.addEventListener("click", () => {
+    modalNovoProduto.showModal();
+});
+
+// Fechar o modal de novo produto ao clicar no botão
+botaoFecharNovoProduto.addEventListener("click", () => {
+    modalNovoProduto.close();
+});
+
+// Fechar o modal de novo produto ao clicar fora da janela
+modalNovoProduto.addEventListener("click", (evento) => {
+    if (evento.target === modalNovoProduto) {
+        modalNovoProduto.close();
+    }
+});
+
+// Abrir o modal de edição de produto ao clicar o botão
+botaoAbrirEditarProduto.addEventListener("click", () => {
+    abrirModalEditarProduto(produtoSelecionado);
+});
+
+// Salva a edição do produto
+botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
+
+// Fechar o modal de edição de produto ao clicar no botão
+botaoFecharEditarProduto.addEventListener("click", () => {
+    modalEditarProduto.close();
+});
+
+// Fechar o modal de edição de produto ao clicar fora da janela
+botaoSalvarEditarProduto.addEventListener("click", salvarEditarProduto);
+
+modalEditarProduto.addEventListener("click", (evento) => {
+    if (evento.target === modalEditarProduto) {
+        modalEditarProduto.close();
+    }
+});
+
+// Atualizar o zoom da foto ao mover o controle deslizante
+zoomFoto.addEventListener("input", () => {
+    const centroX = posicaoX + imagemRecorte.offsetWidth / 2;
+    const centroY = posicaoY + imagemRecorte.offsetHeight / 2;
+
+    zoomAtual = Number(zoomFoto.value);
+
+    atualizarImagemRecorte(false);
+
+    posicaoX = centroX - imagemRecorte.offsetWidth / 2;
+    posicaoY = centroY - imagemRecorte.offsetHeight / 2;
+
+    limitarPosicaoImagem();
+});
+
+// Girar a foto em 90 graus ao clicar no botão
+botaoGirar90.addEventListener("click", () => {
+    rotacaoTotal += 90;
+
+    if (rotacaoTotal >= 360) {
+        rotacaoTotal -= 360;
+    }
+
+    atualizarImagemRecorte();
+});
+
+// Atualizar o zoom da foto ao usar a roda do mouse
+areaRecorte.addEventListener("wheel", (evento) => {
+    evento.preventDefault();
+
+    let novoZoom = zoomAtual;
+
+    if (evento.deltaY < 0) {
+        novoZoom += 0.1;
+    } else {
+        novoZoom -= 0.1;
+    }
+
+    novoZoom = Math.max(1, Math.min(3, novoZoom));
+
+    zoomAtual = Number(novoZoom.toFixed(2));
+    zoomFoto.value = zoomAtual;
+
+    atualizarImagemRecorte(false);
+}, { passive: false });
+
+// Registrar quando um dedo ou ponteiro toca a área
+areaRecorte.addEventListener("pointerdown", (evento) => {
+    ponteirosAtivos.set(evento.pointerId, {
+        x: evento.clientX,
+        y: evento.clientY
+    });
+
+    areaRecorte.setPointerCapture(evento.pointerId);
+
+    if (ponteirosAtivos.size === 1) {
+        arrastandoFoto = true;
+
+        inicioArrasteX = evento.clientX - posicaoX;
+        inicioArrasteY = evento.clientY - posicaoY;
+    }
+
+    if (ponteirosAtivos.size === 2) {
+        arrastandoFoto = false;
+
+        // Registrar distância e zoom iniciais
+        distanciaInicialPinch = calcularDistanciaPonteiros();
+        zoomInicialPinch = zoomAtual;
+
+        // Registrar ângulo e rotação iniciais
+        anguloInicialPinch = calcularAnguloPonteiros();
+        rotacaoInicialPinch = rotacaoTotal + Number(rotacaoFoto.value);
+
+        // Registrar ponto médio inicial dos dedos
+        const pontoMedio = calcularPontoMedioPonteiros();
+        const limitesArea = areaRecorte.getBoundingClientRect();
+
+        pontoInicialPinchX = pontoMedio.x - limitesArea.left;
+        pontoInicialPinchY = pontoMedio.y - limitesArea.top;
+
+        // Registrar centro inicial da imagem
+        centroInicialImagemX = posicaoX + imagemRecorte.offsetWidth / 2;
+        centroInicialImagemY = posicaoY + imagemRecorte.offsetHeight / 2;
+    }
+});
+
+// Acompanhar o movimento dos dedos
+areaRecorte.addEventListener("pointermove", (evento) => {
+    if (!ponteirosAtivos.has(evento.pointerId)) {
+        return;
+    }
+
+    ponteirosAtivos.set(evento.pointerId, {
+        x: evento.clientX,
+        y: evento.clientY
+    });
+
+    if (ponteirosAtivos.size === 1 && arrastandoFoto) {
+        posicaoX = evento.clientX - inicioArrasteX;
+        posicaoY = evento.clientY - inicioArrasteY;
+
+        limitarPosicaoImagem();
+    }
+    
+    if (ponteirosAtivos.size === 2) {
+        // 1. Calcular o novo zoom
+        const distanciaAtual = calcularDistanciaPonteiros();
+
+        const proporcao = distanciaAtual / distanciaInicialPinch;
+
+        let novoZoom = zoomInicialPinch * proporcao;
+
+        novoZoom = Math.max(1, Math.min(3, novoZoom));
+
+        zoomAtual = Number(novoZoom.toFixed(2));
+        zoomFoto.value = zoomAtual;
+
+        // 2. Calcular a rotação
+        const anguloAtual = calcularAnguloPonteiros();
+
+        let diferencaAngulo = anguloAtual - anguloInicialPinch;
+
+        // Evitar saltos ao atravessar o limite de -180° e 180°
+        if (diferencaAngulo > Math.PI) {
+            diferencaAngulo -= 2 * Math.PI;
+        } else if (diferencaAngulo < -Math.PI) {
+            diferencaAngulo += 2 * Math.PI;
+        }
+
+        const diferencaGraus = diferencaAngulo * 180 / Math.PI;
+
+        const inclinacao = Number(rotacaoFoto.value);
+
+        rotacaoTotal =
+            rotacaoInicialPinch + diferencaGraus - inclinacao;
+
+        // 3. Calcular o novo ponto médio entre os dedos
+        const pontoMedio = calcularPontoMedioPonteiros();
+        const limitesArea = areaRecorte.getBoundingClientRect();
+
+        const pontoAtualX = pontoMedio.x - limitesArea.left;
+        const pontoAtualY = pontoMedio.y - limitesArea.top;
+
+        // 4. Calcular a posição da imagem em relação ao ponto inicial
+        const vetorX = centroInicialImagemX - pontoInicialPinchX;
+        const vetorY = centroInicialImagemY - pontoInicialPinchY;
+
+        const escala = zoomAtual / zoomInicialPinch;
+
+        const cos = Math.cos(diferencaAngulo);
+        const sin = Math.sin(diferencaAngulo);
+
+        const novoCentroX =
+            pontoAtualX + escala * (vetorX * cos - vetorY * sin);
+
+        const novoCentroY =
+            pontoAtualY + escala * (vetorX * sin + vetorY * cos);
+
+        // 5. Atualizar tamanho e rotação sem centralizar
+        atualizarImagemRecorte(false);
+
+        // 6. Posicionar a imagem usando o novo centro calculado
+        posicaoX = novoCentroX - imagemRecorte.offsetWidth / 2;
+        posicaoY = novoCentroY - imagemRecorte.offsetHeight / 2;
+
+        limitarPosicaoImagem();
+    }
+
+});
+
+// Atualizar a rotação da foto ao mover o controle deslizante
+rotacaoFoto.addEventListener("input", () => {
+    const centroX = posicaoX + imagemRecorte.offsetWidth / 2;
+    const centroY = posicaoY + imagemRecorte.offsetHeight / 2;
+
+    const angulo = Number(rotacaoFoto.value);
+    valorRotacao.textContent = `${angulo}°`;
+
+    atualizarImagemRecorte(false);
+
+    posicaoX = centroX - imagemRecorte.offsetWidth / 2;
+    posicaoY = centroY - imagemRecorte.offsetHeight / 2;
+
+    limitarPosicaoImagem();
+});
+
+// Aplicar o recorte da imagem ao clicar no botão
+botaoAplicarRecorte.addEventListener("click", async () => {
+    const imagemGerada = await gerarImagemRecortada();
+
+    if (!imagemGerada) {
+        alert("Não foi possível gerar o recorte da imagem.");
+        return;
+    }
+
+    fotoRecortada = imagemGerada;
+
+    if (contextoEditor === "cadastro") {
+        const urlPreview = URL.createObjectURL(fotoRecortada);
+        novoFotoPreview.src = urlPreview;
+        novoFotoPreview.hidden = false;
+    } else {
+        const urlPreview = URL.createObjectURL(fotoRecortada);
+        editarFotoPreview.src = urlPreview;
+        editarFotoPreview.hidden = false;
+    }
+        
+    modalEditorFoto.close();
+});
+
+// Fechar o modal de pré-visualização ao clicar no botão
+botaoRefazerRecorte.addEventListener("click", () => {
+    fotoRecortada = null;
+    modalPreviewRecorte.close();
+});
+
+// Confirmar o recorte da imagem ao clicar no botão
+botaoConfirmarRecorte.addEventListener("click", () => {
+    modalPreviewRecorte.close();
+});
+
+// Abrir o modal de edição de foto de novo produto
+novoFoto.addEventListener("change", () => {
+    const arquivoFoto = novoFoto.files[0];
+
+    if (arquivoFoto && !arquivoFoto.type.startsWith("image/")) {
+        alert("Selecione um arquivo de imagem válido.");
+        novoFoto.value = "";
+        return;
+    }
+
+    if (arquivoFoto) {
+        contextoEditor = "cadastro";
+        
+        modalEditorFoto.showModal();
+
+        imagemRecorte.src = URL.createObjectURL(arquivoFoto);
+    }      
+});
+
+// Fechar o modal de edição de foto clicando no botão
+botaoCancelarEditorFoto.addEventListener("click", () => {
+    modalEditorFoto.close();
+});
+
+// Fechar o modal de edição de foto clicando fora do modal
+modalEditorFoto.addEventListener("click", (evento) => {
+    if (evento.target === modalEditorFoto) {
+        modalEditorFoto.close();
+    }
+});
+
+// Abrir o modal de edição de foto de edição de produto
+editarFoto.addEventListener("change", () => {
+    const arquivoFoto = editarFoto.files[0];
+
+    if (arquivoFoto && !arquivoFoto.type.startsWith("image/")) {
+        alert("Selecione um arquivo de imagem válido.");
+        editarFoto.value = "";
+        return;
+    }
+
+    if (arquivoFoto) {
+        contextoEditor = "edicao";
+        modalEditorFoto.showModal();
+        imagemRecorte.src = URL.createObjectURL(arquivoFoto);
+    }
+});
+
+// Salvar o novo produto ao clicar no botão
+botaoSalvarNovoProduto.addEventListener("click", () => {
+    cadastrarNovoProduto();
+});
+
+// Fechar o modal de produto ao clicar no botão
+botaoFecharModal.addEventListener("click", () => {
+    modalProduto.close();
+});
+
+// Fechar o modal de produto ao clicar fora da janela
+modalProduto.addEventListener("click", (evento) => {
+    if (evento.target === modalProduto) {
+        modalProduto.close();
+    }
+});
+
+// Limpar o formulário de novo produto ao fechar o modal
+modalNovoProduto.addEventListener("close", () => {
+    limparFormularioNovoProduto();
+});
+
+// Registrar movimentação ao clicar no botão
+botaoRegistrarMovimentacao.addEventListener("click", () => {
+
+    if (produtoSelecionado !== null) {
+        registrarMovimentacao(produtoSelecionado);
+    }
+
+});
+
+// Filtrar produtos ao alterar o tipo selecionado
+filtroProduto.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+
+// Filtrar produtos ao alterar a marca selecionada
+filtroMarca.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+// Filtrar produtos ao alterar o tamanho selecionado
+filtroTamanho.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+// Filtrar produtos ao alterar a cor selecionada
+filtroCor.addEventListener("change", () => {
+    atualizarFiltros();
+    exibirProdutos();
+});
+
+// Filtrar produtos ao alterar a ordenação selecionada
+ordenacaoPreco.addEventListener("change", () => {
+    carregarProdutos({
+        apenasEmEstoque: somenteEmEstoque.checked,
+        ordenacao: ordenacaoPreco.value || null
+    });
+});
+
+// Filtrar produtos ao alterar a opção de somente em estoque
+somenteEmEstoque.addEventListener("change", () => {
+    carregarProdutos({
+        apenasEmEstoque: somenteEmEstoque.checked,
+        ordenacao: ordenacaoPreco.value || null
+    });
+});
 
 // Criar os cards
 function exibirProdutos() {

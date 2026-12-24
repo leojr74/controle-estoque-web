@@ -288,6 +288,11 @@
                     <label for="editar-preco-venda">Preço de venda (R$)</label>
                     <input type="text" id="editar-preco-venda" inputmode="numeric">
 
+                    <label for="editar-foto">Foto do produto</label>
+                    <input type="file" id="editar-foto" accept="image/jpeg,image/png,image/webp">
+
+                    <img id="editar-foto-preview" class="foto-preview" src="" alt="Foto atual" hidden>
+
                     <div class="modal-acoes">
                         <button id="fechar-editar-produto" type="button">Cancelar</button>
                         <button id="salvar-editar-produto" type="button">Salvar alterações</button>
