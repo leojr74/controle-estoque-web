@@ -65,10 +65,6 @@ let rotacaoTotal = 0;
 const botaoAplicarRecorte = document.getElementById("aplicar-recorte");
 let fotoRecortada = null;
 let contextoEditor = "cadastro";
-const modalPreviewRecorte = document.getElementById("modal-preview-recorte");
-const fotoPreviewRecorte = document.getElementById("foto-preview-recorte");
-const botaoRefazerRecorte = document.getElementById("refazer-recorte");
-const botaoConfirmarRecorte = document.getElementById("confirmar-recorte");
 
 // Elementos do modal de produto
 const modalProduto = document.getElementById("modal-produto");
@@ -1083,17 +1079,6 @@ botaoAplicarRecorte.addEventListener("click", async () => {
     }
         
     modalEditorFoto.close();
-});
-
-// Fechar o modal de pré-visualização ao clicar no botão
-botaoRefazerRecorte.addEventListener("click", () => {
-    fotoRecortada = null;
-    modalPreviewRecorte.close();
-});
-
-// Confirmar o recorte da imagem ao clicar no botão
-botaoConfirmarRecorte.addEventListener("click", () => {
-    modalPreviewRecorte.close();
 });
 
 // Abrir o modal de edição de foto de novo produto

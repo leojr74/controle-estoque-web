@@ -454,35 +454,6 @@ main {
     margin-top: 8px;
 }
 
-#modal-preview-recorte {
-    width: min(90vw, 380px);
-    max-width: 380px;
-    padding: 20px;
-    border: none;
-    border-radius: 14px;
-}
-
-#modal-preview-recorte .foto-container {
-    width: 100%;
-    max-width: 240px;
-    aspect-ratio: 4 / 5;
-    margin: 15px auto;
-    overflow: hidden;
-}
-
-#foto-preview-recorte {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-}
-
-#modal-preview-recorte .modal-acoes {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-}
-
 .mensagem-lista {
     text-align: center;
     color: #666;
