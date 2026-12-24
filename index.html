@@ -1,101 +1,122 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Estoque</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FC Store — Controle de Estoque</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <!-- ✅ IMPORT MAP: resolve o "@supabase/supabase-js" via CDN -->
     <script type="importmap">
     {
-    "imports": {
-        "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-    }
+        "imports": {
+            "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.49.1"
+        }
     }
     </script>
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%230A0A0B'/%3E%3Cg fill='none' stroke='%23C5A059' stroke-width='3'%3E%3Crect x='30' y='30' width='60' height='60'/%3E%3Crect x='30' y='30' width='60' height='60' transform='rotate(45 60 60)'/%3E%3Cpolygon points='74,22 46,22 22,46 22,74 46,98 74,98 98,74 98,46'/%3E%3Cpolygon points='70,28 50,28 28,50 28,70 50,92 70,92 92,70 92,50'/%3E%3C/g%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-    <!-- Área de autenticação -->
-    <section id="tela-login">
-        <h2>Acesso ao Sistema</h2>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="ornamento-fc" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter">
+            <rect x="30" y="30" width="60" height="60"/>
+            <rect x="30" y="30" width="60" height="60" transform="rotate(45 60 60)"/>
+            <polygon points="74,22 46,22 22,46 22,74 46,98 74,98 98,74 98,46"/>
+            <polygon points="70,28 50,28 28,50 28,70 50,92 70,92 92,70 92,50"/>
+        </symbol>
+    </svg>
 
-        <form id="form-login">
-            <div>
-                <label for="login-email">E-mail</label>
-                <input
-                    type="email"
-                    id="login-email"
-                    placeholder="usuario@exemplo.com"
-                    required
-                    autocomplete="username"
-                >
-            </div>
+    <!-- TELA DE LOGIN -->
+    <section id="tela-login" class="tela-login" aria-labelledby="login-title">
+        <div class="login-card">
+            <header class="login-brand">
+                <svg class="login-ornamento" aria-hidden="true"><use href="#ornamento-fc"/></svg>
+                <h1 id="login-title" class="wordmark">FC Store</h1>
+                <p class="tagline">Artigos &amp; Presentes</p>
+            </header>
 
-            <div>
-                <label for="login-senha">Senha</label>
-                <input
-                    type="password"
-                    id="login-senha"
-                    placeholder="Digite sua senha"
-                    required
-                    autocomplete="current-password"
-                >
-            </div>
+            <form id="form-login" class="login-form" autocomplete="on">
+                <div class="form-field">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" name="email" required autocomplete="email" placeholder="voce@fcstore.com.br" />
+                </div>
+                <div class="form-field">
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" name="password" required autocomplete="current-password" placeholder="••••••••" />
+                </div>
 
-            <button type="submit" id="botao-login">
-                Entrar
-            </button>
+                <p id="mensagem-login" class="mensagem-login" role="alert" aria-live="polite"></p>
 
-            <p id="mensagem-login"></p>
-        </form>
+                <button type="submit" id="botao-login" class="btn btn-primary btn-block">Entrar</button>
+            </form>
+
+            <footer class="login-footer">
+                <span class="linha-decorativa" aria-hidden="true"></span>
+                <small>Acesso restrito à equipe</small>
+            </footer>
+        </div>
     </section>
 
-    <!-- Área principal do sistema -->
+    <!-- APLICAÇÃO PRINCIPAL -->
     <div id="app-container" hidden>
 
-        <header>
-            <h1>Controle de Estoque</h1>
-            <button type="button" id="botao-sair">Sair</button>
+        <header class="app-header" role="banner">
+            <div class="header-inner">
+                <div class="header-brand">
+                    <svg class="header-ornamento" aria-hidden="true"><use href="#ornamento-fc"/></svg>
+                    <div class="header-titles">
+                        <span class="wordmark wordmark-sm">FC Store</span>
+                        <span class="header-subtitle">Controle de Estoque</span>
+                    </div>
+                </div>
+                <button type="button" id="botao-sair" class="btn btn-ghost">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Sair
+                </button>
+            </div>
         </header>
 
-        <main>
-            <section id="produtos">
-                <h2>Produtos</h2>
+        <main class="app-main" role="main">
+            <section id="produtos" class="section" aria-labelledby="produtos-title">
+                <div class="section-header">
+                    <div>
+                        <h2 id="produtos-title">Produtos</h2>
+                        <p class="section-subtitle">Catálogo e movimentações de estoque</p>
+                    </div>
+                    <button type="button" id="adicionar-produto" class="btn btn-primary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Adicionar produto
+                    </button>
+                </div>
 
-                <button id="adicionar-produto" type="button">
-                    + Adicionar produto
-                </button>
-                <div class="filtros">
+                <div class="filtros filters" role="search" aria-label="Filtros de produtos">
                     <div class="campo-filtro">
                         <label for="filtro-produto">Tipo de produto</label>
-                        <select id="filtro-produto">
-                            <option value="">Todos os tipos</option>
-                        </select>
+                        <select id="filtro-produto"><option value="">Todos os tipos</option></select>
                     </div>
-
                     <div class="campo-filtro">
                         <label for="filtro-marca">Marca</label>
-                        <select id="filtro-marca">
-                            <option value="">Todas as marcas</option>
-                        </select>
+                        <select id="filtro-marca"><option value="">Todas as marcas</option></select>
                     </div>
-
                     <div class="campo-filtro">
                         <label for="filtro-tamanho">Tamanho</label>
-                        <select id="filtro-tamanho">
-                            <option value="">Todos os tamanhos</option>
-                        </select>
+                        <select id="filtro-tamanho"><option value="">Todos os tamanhos</option></select>
                     </div>
-
                     <div class="campo-filtro">
                         <label for="filtro-cor">Cor</label>
-                        <select id="filtro-cor">
-                            <option value="">Todas as cores</option>
-                        </select>
+                        <select id="filtro-cor"><option value="">Todas as cores</option></select>
                     </div>
-
                     <div class="campo-filtro">
                         <label for="ordenacao-preco">Ordenar por preço</label>
                         <select id="ordenacao-preco">
@@ -104,209 +125,199 @@
                             <option value="maior">Maior preço</option>
                         </select>
                     </div>
-                    <label class="filtro-estoque">
-                        <input type="checkbox" id="somente-em-estoque">
-                        Mostrar somente produtos em estoque
-                    </label>
-
+                    <div class="filtro-estoque">
+                        <label class="checkbox-label" for="somente-em-estoque">
+                            <input type="checkbox" id="somente-em-estoque" />
+                            <span class="checkbox-custom" aria-hidden="true"></span>
+                            <span>Somente em estoque</span>
+                        </label>
+                    </div>
                 </div>
 
-                <div id="lista-produtos">
-                    <!-- Os cards dos produtos serão exibidos aqui -->
-                </div>
+                <div id="lista-produtos" class="lista-produtos" aria-live="polite"></div>
             </section>
-            <dialog id="modal-novo-produto">
-                <div class="modal-conteudo">
-                    <h2>Novo produto</h2>
-
-                    <label for="novo-codigo">Código</label>
-                    <input type="text" id="novo-codigo">
-
-                    <label for="novo-produto">Tipo de produto</label>
-                    <input type="text" id="novo-produto" placeholder="Ex.: CAMISETA">
-
-                    <label for="novo-marca">Marca</label>
-                    <input type="text" id="novo-marca">
-
-                    <label for="novo-tamanho">Tamanho</label>
-                    <input type="text" id="novo-tamanho">
-
-                    <label for="novo-cor">Cor</label>
-                    <input type="text" id="novo-cor">
-
-                    <label for="novo-preco-custo">Preço de custo (R$)</label>
-                    <input type="text" id="novo-preco-custo" value="R$ 0,00" inputmode="numeric">
-
-                    <label for="novo-preco-venda">Preço de venda (R$)</label>
-                    <input type="text" id="novo-preco-venda" value="R$ 0,00" inputmode="numeric">
-
-                    <label for="novo-foto">Foto do produto</label>
-                    <input
-                        type="file"
-                        id="novo-foto"
-                        accept="image/jpeg,image/png,image/webp"
-                    >
-                    <img id="novo-foto-preview" class="foto-preview" src="" alt="Pré-visualização da foto" hidden>
-                    <div class="modal-acoes">
-                        <button id="fechar-novo-produto" type="button">
-                            Cancelar
-                        </button>
-
-                        <button id="salvar-novo-produto" type="button">
-                            Salvar produto
-                        </button>
-                    </div>
-                </div>
-            </dialog>            
-            <dialog id="modal-produto">
-                <div class="modal-conteudo">
-                    <div class="modal-cabecalho">
-                        <div>
-                            <span class="modal-subtitulo">DETALHES DO PRODUTO</span>
-                            <h2 id="modal-nome"></h2>
-                        </div>
-
-                        <div class="modal-acoes">
-                            <span id="status-estoque" class="status-estoque"></span>
-
-                            <button id="abrir-editar-produto" type="button">Editar</button>
-
-                            <button
-                                id="fechar-modal"
-                                class="modal-fechar"
-                                type="button"
-                                aria-label="Fechar janela"
-                            >
-                                &times;
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="produto-resumo">
-
-                        <div class="foto-container">
-                            <img id="modal-foto" src="" alt="Foto do produto">
-                        </div>
-
-                        <div id="modal-detalhes"></div>
-
-                    </div>
-
-                    <hr>
-
-                    <h3>Movimentar estoque</h3>
-
-                    <div class="movimentacao-estoque">
-
-                        <div class="campos-principais">
-                            <div class="campo-movimentacao">
-                                <label for="tipo-movimentacao">Tipo de movimentação</label>
-
-                                <select id="tipo-movimentacao">
-                                    <option value="entrada">Entrada</option>
-                                    <option value="saida">Saída</option>
-                                </select>
-                            </div>
-
-                            <div class="campo-movimentacao">
-                                <label for="quantidade-movimentacao">Quantidade</label>
-
-                                <input
-                                    type="number"
-                                    id="quantidade-movimentacao"
-                                    min="1"
-                                    step="1"
-                                    placeholder="Informe a quantidade"
-                                >
-                            </div>
-
-                        </div>
-
-                        <label for="observacao-movimentacao">Observação (opcional)</label>
-
-                        <input
-                            type="text"
-                            id="observacao-movimentacao"
-                            placeholder="Ex.: reposição, venda, troca..."
-                        >
-
-                        <button id="registrar-movimentacao" type="button">
-                            Registrar movimentação
-                        </button>
-                        <div class="historico-container">
-                            <h3>Últimas movimentações</h3>
-
-                            <div id="historico-movimentacoes">
-                                <!-- As movimentações serão exibidas aqui -->
-                            </div>
-                        </div>
-                    </div>
-                    
-                </div>
-            </dialog>
-            <dialog id="modal-editar-produto">
-                <div class="modal-conteudo">
-                    <h2>Editar produto</h2>
-
-                    <label for="editar-codigo">Código</label>
-                    <input type="text" id="editar-codigo">
-
-                    <label for="editar-produto">Tipo de produto</label>
-                    <input type="text" id="editar-produto">
-
-                    <label for="editar-marca">Marca</label>
-                    <input type="text" id="editar-marca">
-
-                    <label for="editar-tamanho">Tamanho</label>
-                    <input type="text" id="editar-tamanho">
-
-                    <label for="editar-cor">Cor</label>
-                    <input type="text" id="editar-cor">
-
-                    <label for="editar-preco-custo">Preço de custo (R$)</label>
-                    <input type="text" id="editar-preco-custo" inputmode="numeric">
-
-                    <label for="editar-preco-venda">Preço de venda (R$)</label>
-                    <input type="text" id="editar-preco-venda" inputmode="numeric">
-
-                    <label for="editar-foto">Foto do produto</label>
-                    <input type="file" id="editar-foto" accept="image/jpeg,image/png,image/webp">
-
-                    <img id="editar-foto-preview" class="foto-preview" src="" alt="Foto atual" hidden>
-
-                    <div class="modal-acoes">
-                        <button id="fechar-editar-produto" type="button">Cancelar</button>
-                        <button id="salvar-editar-produto" type="button">Salvar alterações</button>
-                    </div>
-                </div>
-            </dialog>
-            <dialog id="modal-editor-foto">
-                <div class="modal-conteudo">
-                    <h2>Ajustar foto</h2>
-
-                    <div id="editor-foto">
-                        <div id="area-recorte">
-                            <img id="imagem-recorte" alt="Imagem para recorte">
-                        </div>
-
-                        <label for="zoom-foto">Ajustar zoom</label>
-                        <input type="range" id="zoom-foto" min="1" max="3" step="0.01" value="1">
-
-                        <label for="rotacao-foto">Ajustar inclinação</label>
-                        <input type="range" id="rotacao-foto" min="-15" max="15" step="0.5" value="0">
-                        <span id="valor-rotacao">0°</span>
-
-                        <button id="girar-90" type="button">Girar 90°</button>
-                    </div>
-
-                    <div class="modal-acoes">
-                        <button id="cancelar-editor-foto" type="button">Cancelar</button>
-                        <button id="aplicar-recorte" type="button">Aplicar recorte</button>
-                    </div>
-                </div>
-            </dialog>
         </main>
-    </div> <!-- Fim do app-container -->
+    </div>
+
+    <!-- MODAL: NOVO PRODUTO -->
+    <dialog id="modal-novo-produto" class="modal" aria-labelledby="modal-novo-produto-title">
+        <form method="dialog" class="modal-form">
+            <div class="modal-caixa">
+                <div class="modal-cabecalho">
+                    <div>
+                        <span class="modal-subtitulo">Catálogo</span>
+                        <h2 id="modal-novo-produto-title">Novo produto</h2>
+                    </div>
+                    <button type="button" id="fechar-novo-produto" class="modal-fechar" aria-label="Fechar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="modal-conteudo">
+                    <div class="form-grid">
+                        <div class="form-field"><label for="novo-codigo">Código</label><input type="text" id="novo-codigo" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-produto">Tipo de produto</label><input type="text" id="novo-produto" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-marca">Marca</label><input type="text" id="novo-marca" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-tamanho">Tamanho</label><input type="text" id="novo-tamanho" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-cor">Cor</label><input type="text" id="novo-cor" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-preco-custo">Preço de custo</label><input type="text" id="novo-preco-custo" required inputmode="decimal" autocomplete="off" /></div>
+                        <div class="form-field"><label for="novo-preco-venda">Preço de venda</label><input type="text" id="novo-preco-venda" required inputmode="decimal" autocomplete="off" /></div>
+                    </div>
+                    <div class="form-field">
+                        <label for="novo-foto">Foto do produto</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="novo-foto" accept="image/*" class="file-input" />
+                            <div class="file-input-display">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                <span>Selecionar imagem para recorte</span>
+                            </div>
+                        </div>
+                        <img id="novo-foto-preview" class="foto-preview" hidden alt="Prévia da foto do produto" />
+                    </div>
+                </div>
+                <div class="modal-acoes">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-novo-produto').close()">Cancelar</button>
+                    <button type="button" id="salvar-novo-produto" class="btn btn-primary">Salvar produto</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- MODAL: EDITOR DE FOTO -->
+    <dialog id="modal-editor-foto" class="modal modal-compact" aria-labelledby="modal-editor-foto-title">
+        <div class="modal-caixa">
+            <div class="modal-cabecalho">
+                <div>
+                    <span class="modal-subtitulo">Editor</span>
+                    <h2 id="modal-editor-foto-title">Ajustar foto</h2>
+                </div>
+                <button type="button" id="cancelar-editor-foto" class="modal-fechar" aria-label="Fechar editor">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-conteudo editor-foto-conteudo">
+                <div id="area-recorte" class="area-recorte">
+                    <img id="imagem-recorte" class="imagem-recorte" alt="" draggable="false" />
+                </div>
+                <div class="editor-controles">
+                    <div class="editor-controle">
+                        <label for="zoom-foto">Zoom</label>
+                        <input type="range" id="zoom-foto" min="1" max="3" step="0.01" value="1" />
+                    </div>
+                    <div class="editor-controle">
+                        <label for="rotacao-foto">Inclinação <span id="valor-rotacao" class="rotacao-valor">0°</span></label>
+                        <input type="range" id="rotacao-foto" min="-180" max="180" step="1" value="0" />
+                    </div>
+                    <button type="button" id="girar-90" class="btn btn-secondary btn-block">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        Girar 90°
+                    </button>
+                </div>
+                <p class="editor-dica">Arraste a imagem, use a roda do mouse ou pinça com dois dedos.</p>
+            </div>
+            <div class="modal-acoes">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-editor-foto').close()">Cancelar</button>
+                <button type="button" id="aplicar-recorte" class="btn btn-primary">Aplicar recorte</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL: DETALHES DO PRODUTO -->
+    <dialog id="modal-produto" class="modal" aria-labelledby="modal-produto-title">
+        <div class="modal-caixa">
+            <div class="modal-cabecalho">
+                <div class="titulo-produto">
+                    <span class="modal-subtitulo">Detalhes do produto</span>
+                    <h2 id="modal-produto-title"><span id="modal-nome"></span></h2>
+                </div>
+                <div class="modal-acoes-cabecalho">
+                    <span id="status-estoque" class="status-estoque"></span>
+                    <button type="button" id="abrir-editar-produto" class="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Editar
+                    </button>
+                    <button type="button" id="fechar-modal" class="modal-fechar" aria-label="Fechar detalhes">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-conteudo">
+                <div class="produto-resumo">
+                    <div class="foto-container"><img id="modal-foto" alt="" /></div>
+                    <div id="modal-detalhes" class="modal-detalhes"></div>
+                </div>
+                <hr />
+                <div class="movimentacao-estoque">
+                    <h3>Movimentar estoque</h3>
+                    <div class="campos-principais">
+                        <div class="campo-movimentacao">
+                            <label for="tipo-movimentacao">Tipo de movimentação</label>
+                            <select id="tipo-movimentacao">
+                                <option value="entrada">Entrada</option>
+                                <option value="saida">Saída</option>
+                            </select>
+                        </div>
+                        <div class="campo-movimentacao">
+                            <label for="quantidade-movimentacao">Quantidade</label>
+                            <input type="number" id="quantidade-movimentacao" min="1" step="1" inputmode="numeric" />
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label for="observacao-movimentacao">Observação (opcional)</label>
+                        <input type="text" id="observacao-movimentacao" autocomplete="off" />
+                    </div>
+                    <button type="button" id="registrar-movimentacao" class="btn btn-primary btn-block">Registrar movimentação</button>
+                </div>
+                <div class="historico-container">
+                    <h3>Últimas movimentações</h3>
+                    <div id="historico-movimentacoes"></div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- MODAL: EDITAR PRODUTO -->
+    <dialog id="modal-editar-produto" class="modal" aria-labelledby="modal-editar-produto-title">
+        <form method="dialog" class="modal-form">
+            <div class="modal-caixa">
+                <div class="modal-cabecalho">
+                    <div>
+                        <span class="modal-subtitulo">Catálogo</span>
+                        <h2 id="modal-editar-produto-title">Editar produto</h2>
+                    </div>
+                    <button type="button" id="fechar-editar-produto" class="modal-fechar" aria-label="Fechar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="modal-conteudo">
+                    <div class="form-grid">
+                        <div class="form-field"><label for="editar-codigo">Código</label><input type="text" id="editar-codigo" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-produto">Tipo de produto</label><input type="text" id="editar-produto" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-marca">Marca</label><input type="text" id="editar-marca" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-tamanho">Tamanho</label><input type="text" id="editar-tamanho" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-cor">Cor</label><input type="text" id="editar-cor" required autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-preco-custo">Preço de custo</label><input type="text" id="editar-preco-custo" required inputmode="decimal" autocomplete="off" /></div>
+                        <div class="form-field"><label for="editar-preco-venda">Preço de venda</label><input type="text" id="editar-preco-venda" required inputmode="decimal" autocomplete="off" /></div>
+                    </div>
+                    <div class="form-field">
+                        <label for="editar-foto">Foto do produto</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="editar-foto" accept="image/*" class="file-input" />
+                            <div class="file-input-display">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                <span>Trocar imagem</span>
+                            </div>
+                        </div>
+                        <img id="editar-foto-preview" class="foto-preview" hidden alt="Prévia da foto do produto" />
+                    </div>
+                </div>
+                <div class="modal-acoes">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('modal-editar-produto').close()">Cancelar</button>
+                    <button type="button" id="salvar-editar-produto" class="btn btn-primary">Salvar alterações</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
     <script type="module" src="js/auth.js"></script>
 </body>
 </html>
